@@ -67,6 +67,43 @@ npm run version:patch   # fix / docs / ui / chore / test 类变更
 
 ---
 
+V1.36.7 chore(docs): 同步 AGENTS.md 到当前仓库真实结构
+
+类型: chore
+
+范围: docs
+
+说明:
+根据仓库实际结构更新 AGENTS.md，补充 V1.36.0 以来新增的 news 集合、NewsShowcaseBlock 布局块、运维命令与 docs 文档索引，确保 AI 协作指南与代码库现状一致。
+
+实现细节:
+
+1. **CMS 集合与 Block**
+   - 补充 `news` 集合（V1.36.0 新增）
+   - 新增 Current major layout blocks 小节，列出全部 10 个页面 Block
+2. **CMS 命令补齐**
+   - 添加 `cms:seed:news`、`cms:publish:news`
+   - 添加 `cms:local:patches`、`cms:patch:bundle`、`cms:sync:prod:local`
+3. **部署命令**
+   - 补充 `deploy:bundle` 别名
+4. **Docs Map**
+   - 补充 `repo-layout`、`production-cms-patch-flow`、`mail-service`、`search-indexing`、`nginx-rate-limit`、`turnstile-ticket-verification`、`launch-status-2026-05-09`
+
+文件变更:
+- `AGENTS.md`
+- `package.json`
+- `package-lock.json`
+- `version.md`
+
+改进效果:
+- AI 代理能准确获取包含 news 的完整集合列表、所有 block 类型与新增运维命令
+- 文档索引覆盖当前所有 docs/ 下的活跃文档
+
+影响范围:
+- AI 协作指南；无业务运行时变更
+
+---
+
 V1.36.6 chore(docs): 整理仓库布局说明并清理根目录杂项
 
 类型: chore

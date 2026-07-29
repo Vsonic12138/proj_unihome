@@ -113,6 +113,7 @@ Current major Payload collections:
 - `products`
 - `faq`
 - `caseStudies`
+- `news`
 - `tickets`
 
 Current major globals:
@@ -120,6 +121,19 @@ Current major globals:
 - `siteSettings`
 - `navigation`
 - `footer`
+
+Current major layout blocks (under `src/payload/blocks/`):
+
+- `HeroBlock`
+- `AboutBlock`
+- `FeaturesBlock`
+- `ProductsCatalogBlock`
+- `CaseStudiesListBlock`
+- `NewsShowcaseBlock`
+- `ImageGalleryBlock`
+- `ContactBlock`
+- `SponsorLogosBlock`
+- `RichTextBlock`
 
 Prefer existing scripts in `scripts/payload/` over one-off scripts. They encode existing data flow and reduce content drift risk.
 
@@ -132,11 +146,16 @@ Common CMS commands:
 - `npm run cms:seed:base`: seed base content from `messages/*.json` into globals, pages, products, and related CMS structures
 - `npm run cms:seed:images`: seed demo media into `media`
 - `npm run cms:seed:cases`: seed demo case study content
+- `npm run cms:seed:news`: seed demo news content
 - `npm run cms:seed:knowledge-base`: seed FAQ and developer knowledge base demo content
 - `npm run cms:publish:all`: publish all draft pages, products, and case studies
 - `npm run cms:publish:pages`: publish draft pages only
 - `npm run cms:publish:products`: publish draft products only
 - `npm run cms:publish:cases`: publish draft case studies only
+- `npm run cms:publish:news`: publish draft news only
+- `npm run cms:local:patches`: apply local CMS data patches (e.g., locale adjustments, data migrations)
+- `npm run cms:patch:bundle`: create CMS patch bundle for production deployment
+- `npm run cms:sync:prod:local`: sync production CMS data to local database
 - `npm run cms:snapshot:export`: export CMS JSON snapshot into `backups/`
 - `npm run cms:snapshot:restore`: restore CMS content from latest snapshot in `backups/`
 - `npm run cms:backup:local`: create a local database dump and CMS snapshot
@@ -183,6 +202,7 @@ Deployment bundle profiles:
 
 Primary deployment commands:
 
+- `npm run deploy:bundle`: build full deployment bundle locally (alias for `deploy:bundle:init`)
 - `npm run deploy:bundle:init`: build full deployment bundle locally
 - `npm run deploy:bundle:update`: build lightweight update bundle locally
 - `npm run deploy:aliyun:bootstrap`: prepare Aliyun ECS with Docker, Nginx, and server directories
@@ -242,5 +262,12 @@ Current docs entry points:
 - `docs/deployment.md`: production deployment model and commands
 - `docs/database.md`: database connection, backup, and restore notes
 - `docs/cms.md`: Payload structure and CMS operations
+- `docs/repo-layout.md`: repository layout, ownership boundaries, and future monorepo map
+- `docs/production-cms-patch-flow.md`: production CMS patch delivery workflow
+- `docs/mail-service.md`: email service configuration and usage
+- `docs/search-indexing.md`: SEO and search engine indexing guide
+- `docs/nginx-rate-limit.md`: Nginx rate limiting configuration
+- `docs/turnstile-ticket-verification.md`: Cloudflare Turnstile ticket verification setup
+- `docs/launch-status-2026-05-09.md`: production launch status record
 
 Historical materials are under `docs/archive/`.
