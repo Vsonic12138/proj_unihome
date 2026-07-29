@@ -67,6 +67,57 @@ npm run version:patch   # fix / docs / ui / chore / test 类变更
 
 ---
 
+V1.36.8 chore(ops): 新增运维封装脚本体系
+
+类型: chore
+
+范围: ops
+
+说明:
+在 scripts/ops/ 下建立统一的运维封装脚本体系，将分散的 npm 命令整合为一键执行脚本，并补充磁盘告警、站点健康检查等辅助能力。
+
+实现细节:
+
+1. **核心部署脚本**
+   - `deploy-app.sh`：封装应用更新部署
+   - `deploy-cms.sh`：封装 CMS 补丁构建+上传+执行
+   - `deploy-init.sh`：封装全量初始化（交互确认+强制远程备份双重防护）
+2. **运维辅助脚本**
+   - `backup-remote.sh`：一键远程服务器备份（支持 --with-media）
+   - `check-server.sh`：容器/磁盘/数据库/日志状态检查（磁盘≥80% 告警）
+   - `check-sites.sh`：Nginx 多站点 HTTP 可访问性检查
+   - `logs-app.sh`：生产日志查看（支持 --follow）
+   - `sync-from-prod.sh`：生产数据同步到本地（确认后执行）
+3. **package.json**
+   - 新增 8 个 `ops:*` npm 命令映射
+4. **文档**
+   - 新增 `scripts/ops/README.md` 说明全部脚本
+
+文件变更:
+- `scripts/ops/deploy-app.sh`
+- `scripts/ops/deploy-cms.sh`
+- `scripts/ops/deploy-init.sh`
+- `scripts/ops/backup-remote.sh`
+- `scripts/ops/check-server.sh`
+- `scripts/ops/check-sites.sh`
+- `scripts/ops/logs-app.sh`
+- `scripts/ops/sync-from-prod.sh`
+- `scripts/ops/README.md`
+- `package.json`
+- `package-lock.json`
+- `version.md`
+
+改进效果:
+- 运维操作从分散的 npm 命令收敛为 scripts/ops/ 统一入口
+- init 脚本具备交互确认+强制备份双重防护，降低误操作风险
+- check-server 带磁盘告警，提前发现容量问题
+- check-sites 可一键验证所有站点可用性
+
+影响范围:
+- 运维操作方式；不影响业务运行时
+
+---
+
 V1.36.7 chore(docs): 同步 AGENTS.md 到当前仓库真实结构
 
 类型: chore

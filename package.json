@@ -1,6 +1,6 @@
 {
   "name": "proj_uinhome",
-  "version": "1.36.7",
+  "version": "1.36.8",
   "private": true,
   "type": "module",
   "scripts": {
@@ -53,7 +53,15 @@
     "deploy:aliyun:bootstrap": "bash ops/deploy/remote/aliyun-bootstrap.sh --host unibot_aliyun",
     "deploy:aliyun:init": "bash ops/deploy/remote/aliyun-deploy.sh --host unibot_aliyun --mode init",
     "deploy:aliyun:update": "bash ops/deploy/remote/aliyun-deploy.sh --host unibot_aliyun --mode update",
-    "deploy:aliyun:cms-patch": "bash ops/deploy/remote/aliyun-cms-patch.sh --host unibot_aliyun"
+    "deploy:aliyun:cms-patch": "bash ops/deploy/remote/aliyun-cms-patch.sh --host unibot_aliyun",
+    "ops:deploy-app": "bash scripts/ops/deploy-app.sh",
+    "ops:deploy-cms": "bash scripts/ops/deploy-cms.sh",
+    "ops:deploy-init": "bash scripts/ops/deploy-init.sh",
+    "ops:backup-remote": "bash scripts/ops/backup-remote.sh",
+    "ops:check-server": "bash scripts/ops/check-server.sh",
+    "ops:check-sites": "bash scripts/ops/check-sites.sh",
+    "ops:logs-app": "bash scripts/ops/logs-app.sh",
+    "ops:sync-from-prod": "bash scripts/ops/sync-from-prod.sh"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.0.0",
