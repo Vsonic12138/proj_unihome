@@ -33,6 +33,7 @@ npm run deploy:aliyun:bootstrap   # [本地执行] 远程初始化阿里云服�
 npm run deploy:aliyun:init        # [本地执行] 远程首次部署：自动执行打包 init、上传部署包并在服务器执行 deploy.sh init，初始化密钥和环境
 npm run deploy:aliyun:update      # [本地执行] 远程更新部署：自动执行打包 update、上传部署包并在服务器执行 deploy.sh update，实现零停机（或极短停机）更新
 npm run deploy:aliyun:cms-patch   # [本地执行] 上传生产 CMS 补丁包；加 -- --apply 可在服务器备份后执行补丁
+npm run deploy:aliyun:case-studies-schema-patch # [本地执行] 上传案例排序 schema-only 补丁；加 -- --apply 可在服务器备份后执行补丁
 ```
 
 ## 生产 CMS 补丁
@@ -51,6 +52,20 @@ npm run deploy:aliyun:cms-patch -- --apply  # 或上传后立即备份并执行�
 完整流程见：
 
 - `docs/production-cms-patch-flow.md`
+
+## 案例排序 schema-only 补丁
+
+当生产服务器仍运行 `1.36.3`，但 `caseStudies.sortOrder` 对应的数据库列尚未创建时，使用独立 schema-only 补丁。该补丁的构建版本为待发布的应用版本，默认预期服务器版本为 `1.36.3`，不会执行新闻、首页区块、媒体注册或其他 CMS 内容写入。
+
+```bash
+cd frontend
+npm run cms:patch:case-studies-schema
+npm run deploy:aliyun:case-studies-schema-patch
+npm run deploy:aliyun:case-studies-schema-patch -- --apply
+npm run deploy:aliyun:update
+```
+
+`--apply` 会先检查版本、容器、数据库状态和补丁校验和，再创建 DB/media 备份并执行唯一的 `20260721_020000_case_studies_sort_order` migration。schema 补丁成功后才允许发布应用更新；若目标服务器版本不同，应通过 `--expected-deploy-version` 显式指定并重新审阅发布顺序。
 
 ## 生产结构
 

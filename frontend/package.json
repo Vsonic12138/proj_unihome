@@ -1,6 +1,6 @@
 {
   "name": "proj_uinhome",
-  "version": "1.37.0",
+  "version": "1.37.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -23,6 +23,7 @@
     "cms:backup:local": "bash scripts/payload/ops/backup-all.sh",
     "cms:local:patches": "node --import tsx/esm scripts/payload/ops/apply-local-cms-patches.ts",
     "cms:patch:bundle": "bash scripts/payload/ops/create-cms-patch-bundle.sh",
+    "cms:patch:case-studies-schema": "bash scripts/payload/ops/create-case-studies-schema-patch-bundle.sh",
     "cms:sync:prod:local": "bash scripts/payload/ops/sync-prod-to-local.sh",
     "cms:snapshot:export": "node --import tsx/esm scripts/payload/ops/export-cms-snapshot.ts",
     "cms:snapshot:restore": "node --import tsx/esm scripts/payload/ops/restore-cms-snapshot.ts",
@@ -54,6 +55,7 @@
     "deploy:aliyun:init": "bash ops/deploy/remote/aliyun-deploy.sh --host unibot_aliyun --mode init",
     "deploy:aliyun:update": "bash ops/deploy/remote/aliyun-deploy.sh --host unibot_aliyun --mode update",
     "deploy:aliyun:cms-patch": "bash ops/deploy/remote/aliyun-cms-patch.sh --host unibot_aliyun",
+    "deploy:aliyun:case-studies-schema-patch": "bash ops/deploy/remote/aliyun-case-studies-schema-patch.sh --host unibot_aliyun",
     "ops:deploy-app": "bash scripts/ops/deploy-app.sh",
     "ops:deploy-cms": "bash scripts/ops/deploy-cms.sh",
     "ops:deploy-init": "bash scripts/ops/deploy-init.sh",

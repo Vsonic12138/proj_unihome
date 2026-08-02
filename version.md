@@ -70,6 +70,31 @@ npm run version:patch   # fix / docs / ui / chore / test 类变更
 
 ---
 
+V1.37.1 fix(cms): 补齐案例排序 schema 发布链路
+
+类型: fix
+
+范围: cms
+
+说明:
+新增仅执行 `20260721_020000_case_studies_sort_order` 的生产 schema-only 补丁包，补齐 `case_studies.sort_order`、`_case_studies_v.version_sort_order` 及其索引，不运行新闻、首页区块、媒体或其他 CMS 内容写入。
+
+发布顺序:
+- 补丁默认只接受仍运行 `1.36.3` 的服务器，预检容器、数据库、校验和和列状态。
+- 执行前备份数据库和媒体，迁移后验证 migration 记录和两列。
+- schema 补丁成功后，再发布 V1.37.1 应用更新。
+
+文件变更:
+- `frontend/ops/deploy/run-case-studies-schema-patch.sh`
+- `frontend/ops/deploy/remote/aliyun-case-studies-schema-patch.sh`
+- `frontend/scripts/payload/ops/create-case-studies-schema-patch-bundle.sh`
+- `frontend/scripts/payload/ops/migrate-case-studies-sort-order.ts`
+- `frontend/package.json`
+- `docs/deployment.md`
+- `docs/production-cms-patch-flow.md`
+
+---
+
 V1.37.0 refactor(frontend): 收敛应用至 frontend 目录
 
 类型: refactor

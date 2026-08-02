@@ -24,9 +24,26 @@
 生产 CMS 补丁与普通应用更新分开执行。
 
 - 普通 `update` 只更新应用镜像，不改生产数据库和媒体目录
-- CMS 补丁先备份生产数据库和媒体，再写入数据
-- 当补丁依赖新的 Payload schema 时，必须先部署同版本应用
+- 通用 CMS 内容补丁先备份生产数据库和媒体，再写入数据
+- 通用内容补丁若依赖新的 Payload schema，必须先部署同版本应用
+- 案例排序缺列使用本文记录的 schema-only 例外：先补 schema，成功后再发布应用
 - 补丁脚本默认要求补丁版本与服务器当前部署版本一致
+
+## 案例排序 schema-only 例外
+
+生产仍运行 `1.36.3` 且缺少案例排序列时，不使用通用 CMS 内容补丁包。先从待发布代码构建并执行 `schema-only` 补丁，补丁成功后再发布 `1.37.1` 应用；该补丁只执行 `20260721_020000_case_studies_sort_order`，不写入 CMS 内容或媒体。
+
+```bash
+cd frontend
+npm run cms:patch:case-studies-schema
+npm run deploy:aliyun:case-studies-schema-patch
+npm run deploy:aliyun:case-studies-schema-patch -- --apply
+npm run deploy:aliyun:update
+```
+
+补丁执行器固定检查 `/opt/proj_unihome/deploy/RELEASE.json` 的版本，默认要求 `1.36.3`；执行前会备份数据库和媒体，执行时强制 `PAYLOAD_SCHEMA_PUSH=false`，完成后验证 migration 记录以及两个排序列。
+
+该顺序是针对当前案例排序缺列状态的特例。其他 CMS schema/content 补丁仍按本文后续的通用流程执行。
 
 ## 当前命令
 

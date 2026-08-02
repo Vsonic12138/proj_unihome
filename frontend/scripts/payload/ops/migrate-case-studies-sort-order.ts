@@ -1,9 +1,10 @@
 import "dotenv/config";
 
+import type { MigrateUpArgs } from "@payloadcms/db-postgres";
 import { getPayload } from "payload";
 
 import config from "../../../payload.config";
-import { migrations } from "../../../src/migrations";
+import { up as migrateCaseStudiesSortOrder } from "../../../src/migrations/20260721_020000_case_studies_sort_order";
 
 const CASE_SORT_MIGRATION = "20260721_020000_case_studies_sort_order";
 
@@ -15,10 +16,6 @@ type DbWithDrizzle = {
 };
 
 async function main() {
-  const migration = migrations.find(({ name }) => name === CASE_SORT_MIGRATION);
-  if (!migration) {
-    throw new Error(`[cms:case-sort-migrate] Missing migration: ${CASE_SORT_MIGRATION}`);
-  }
 
   const payload = await getPayload({ config });
   const db = payload.db as unknown as DbWithDrizzle;
@@ -52,11 +49,11 @@ async function main() {
     const nextBatch = Number.isFinite(latestBatch) && latestBatch > 0 ? latestBatch + 1 : 1;
 
     console.log(`[cms:case-sort-migrate] Applying ${CASE_SORT_MIGRATION} (batch=${nextBatch})`);
-    await migration.up({
+    await migrateCaseStudiesSortOrder({
       db: db.drizzle,
       payload,
       req: undefined as never,
-    });
+    } as unknown as MigrateUpArgs);
 
     await payload.create({
       collection: "payload-migrations",

@@ -60,6 +60,17 @@ npm run docker:build
 npm run deploy:bundle:init
 ```
 
+案例排序 schema-only 补丁（生产仍为 `1.36.3` 且缺少排序列时）使用独立入口。它只迁移 `case_studies.sort_order` 与 `_case_studies_v.version_sort_order`，不会运行通用 CMS 内容补丁：
+
+```bash
+npm run cms:patch:case-studies-schema
+npm run deploy:aliyun:case-studies-schema-patch
+npm run deploy:aliyun:case-studies-schema-patch -- --apply
+npm run deploy:aliyun:update
+```
+
+专用执行器会先验证当前部署版本、运行容器、补丁校验和与目标列状态，再创建 DB/media 备份。详情见 `../docs/production-cms-patch-flow.md`。
+
 ## 部署包工作流（生产推荐）
 
 ### 1) 本地生成部署包（WSL/开发机）

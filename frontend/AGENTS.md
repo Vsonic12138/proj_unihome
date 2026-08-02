@@ -104,8 +104,8 @@ The authoritative detailed version policy is `../version.md`.
 - `deploy:bundle:init` / `deploy:aliyun:init`: first deployment or disaster recovery; may restore database and media.
 - `deploy:bundle:update` / `deploy:aliyun:update`: routine application update only; does not modify production CMS data or media.
 - `cms:patch:bundle` / `deploy:aliyun:cms-patch`: separately package and apply reviewed production CMS data changes.
-- A CMS patch that depends on a new schema must follow this order: commit/version locally, deploy the matching application update, then upload/check/apply the matching CMS patch.
-- Production CMS patches create backups and require application/patch version consistency. Do not bypass version checks, backups, or confirmation safeguards unless the user explicitly requests that exception.
+- 通用 CMS 内容补丁若依赖新的 schema，必须先部署匹配版本的应用，再上传、检查和执行内容补丁；案例排序缺列的 schema-only 补丁是已记录的例外，先执行 schema 补丁，成功后再发布应用。
+- 所有生产 CMS 补丁都必须创建备份并保持应用/补丁版本一致，不得绕过版本检查、备份或确认保护。
 - Do not launch remote deployment, production backup/restore, production sync, or any data-writing production command without explicit user approval. Inspect `--help` before unfamiliar operations.
 - `npm run ops:deploy-cms` applies a CMS patch to production by default. Use `npm run ops:deploy-cms -- --no-apply` to upload only; do not confuse it with `deploy:aliyun:cms-patch`, which needs `-- --apply` to execute.
 

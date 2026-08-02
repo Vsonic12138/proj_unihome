@@ -44,6 +44,7 @@ coverage
 # Repo-local deployment bundles (can be hundreds of MB)
 deploy-pkg
 proj-unihome-deploy-bundle
+proj-unihome-case-studies-schema-patch
 *.tar.gz
 
 # Misc OS noise

@@ -34,6 +34,7 @@
 - `npm run cms:backup:local`
 - `npm run cms:local:patches`
 - `npm run cms:patch:bundle`
+- `npm run cms:patch:case-studies-schema`：构建只包含案例排序 migration 的生产 schema-only 补丁包；不可替代通用 CMS 内容补丁
 - `npm run cms:sync:prod:local`
 - `npm run cms:data:migrate:site-settings-cta`
 - `npm run cms:data:migrate:footer:contact-items`
@@ -57,6 +58,8 @@
 3. 审阅 `src/migrations/*`
 4. `npm run cms:schema:migrate`
 5. `npm run cms:schema:status`
+
+生产案例排序缺列补丁为一次性例外：仅在服务器版本和数据状态经 `docs/production-cms-patch-flow.md` 确认后，构建 `cms:patch:case-studies-schema` 并通过专用远端入口执行。该流程禁止 `PAYLOAD_SCHEMA_PUSH`、新闻 seed、页面区块写入和媒体写入。
 
 ## Archive 说明
 
