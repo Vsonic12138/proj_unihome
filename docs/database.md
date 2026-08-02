@@ -2,6 +2,8 @@
 
 本文档说明当前项目的数据库类型、连接方式，以及本地和生产环境中的备份恢复方式。
 
+本地应用命令和路径均以 `frontend/` 为工作目录；本节中的生产服务器路径不变。
+
 ## 当前结论
 
 当前项目使用 PostgreSQL，Payload 通过 `@payloadcms/db-postgres` 连接数据库。
@@ -16,10 +18,11 @@
 本地推荐使用 Docker 启动 PostgreSQL：
 
 ```bash
+cd frontend
 npm run docker:up:dev:db  # 启动本地开发环境所需的 PostgreSQL 数据库容器
 ```
 
-默认开发容器定义在 `ops/docker/compose.dev.yml`：
+开发容器定义在 `frontend/ops/docker/compose.dev.yml`：
 
 - 容器名：`proj_unihome_postgres`
 - 镜像：`postgres:16`
@@ -47,6 +50,7 @@ DATABASE_URI=postgresql://proj_unihome:<password>@postgres:5432/proj_unihome
 本地标准备份命令：
 
 ```bash
+cd frontend
 npm run cms:backup:local  # [本地执行] 备份数据库 dump 并导出 CMS 内容快照
 ```
 
@@ -79,6 +83,7 @@ INCLUDE_MEDIA=true bash backup.sh run  # [服务器执行] 在备份时同时包
 推荐使用脚本：
 
 ```bash
+cd frontend
 npm run cms:sync:prod:local -- --yes
 ```
 
@@ -92,6 +97,7 @@ npm run cms:sync:prod:local -- --yes
 可用环境变量覆盖：
 
 ```bash
+cd frontend
 SSH_HOST=unibot_aliyun \
 SERVER_DIR=/opt/proj_unihome \
 POSTGRES_CONTAINER_NAME=proj_unihome_postgres \
@@ -104,15 +110,16 @@ npm run cms:sync:prod:local -- --yes
 
 脚本会在本地保留旧数据：
 
-- 旧数据库 dump：`backups/local-before-prod-sync/`
-- 旧媒体目录：`media.local-before-prod-sync-*`
-- 从生产拉取的备份：`backups/from-prod/`
+- 旧数据库 dump：`frontend/backups/local-before-prod-sync/`
+- 旧媒体目录：`frontend/media.local-before-prod-sync-*`
+- 从生产拉取的备份：`frontend/backups/from-prod/`
 
 同步后如果 `npm run dev` 已经在运行，重启 dev server。Payload 客户端会缓存 schema 和全局数据，数据库恢复或 schema push 后继续使用旧进程可能出现 `/manifest.webmanifest` 500 或旧内容残留。
 
 当前本地 CMS 补丁入口是：
 
 ```bash
+cd frontend
 npm run cms:local:patches
 ```
 

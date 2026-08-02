@@ -5,7 +5,7 @@ const path = require("path");
 const readline = require("readline");
 
 const packageJsonPath = path.join(process.cwd(), "package.json");
-const versionMdPath = path.join(process.cwd(), "version.md");
+const versionMdPath = path.resolve(__dirname, "../../version.md");
 
 if (!fs.existsSync(packageJsonPath)) {
   console.error("Error: package.json not found in the current directory.");
@@ -13,7 +13,7 @@ if (!fs.existsSync(packageJsonPath)) {
 }
 
 if (!fs.existsSync(versionMdPath)) {
-  console.error("Error: version.md not found in the current directory.");
+  console.error("Error: repository version.md not found.");
   process.exit(1);
 }
 

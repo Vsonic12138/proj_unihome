@@ -1,45 +1,36 @@
-# 项目忽略规则参考：https://docs.github.com/articles/ignoring-files/
-
-# 依赖与包管理
-/node_modules
-/.pnp
+# Dependencies and package managers
+node_modules/
+.pnp
 .pnp.cjs
 .pnp.mjs
 .pnp.js
 .pnp.data.cjs
-.pnp.data.mjs
-/.turbo
-/.swc
+.turbo/
+.swc/
 
-# 构建与发布产物
-/.next
-/.next/cache
-/out
-/build
-/dist
-
-# 测试与覆盖率
-/coverage
-/.nyc_output
-
-# 日志与调试文件
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-.pnpm-debug.log*
-lerna-debug.log*
-
-# 缓存文件
-.cache
+# Builds, coverage, and caches
+.next/
+out/
+build/
+dist/
+coverage/
+.nyc_output/
+.cache/
 .eslintcache
 .stylelintcache
 .next-tmp
 *.tsbuildinfo
 
-# 环境变量
+# Logs and local debugging
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment files
 .env
 .env.local
 .env.development
@@ -51,11 +42,12 @@ lerna-debug.log*
 .env*.local
 .envrc
 .direnv/
+.env.bak.*
 
-# 编辑器与系统文件
-/.vscode/
-/.idea/
-/.history/
+# Editor, OS, and local agent tooling
+.vscode/
+.idea/
+.history/
 *.code-workspace
 *.suo
 *.ntvs*
@@ -67,11 +59,6 @@ lerna-debug.log*
 .DS_Store
 Thumbs.db
 *.pem
-
-# 平台配置
-.vercel
-
-# AI / agent tooling (local only; do not commit caches)
 CLAUDE.md
 AGENT.md
 .roo
@@ -81,31 +68,21 @@ AGENT.md
 .codex/
 .kilo/
 .superpowers/
-/docs/superpowers/
+docs/superpowers/
 
-# Payload CMS 运行时上传目录
-/media/
-/media.local-before-prod-sync-*/
+# Local application data
+media/
+media.local-before-prod-sync-*/
+postgres-data/
+backups/
+backup_proj_unihome.sql
+backup*_list.txt
 
-# Docker 生产数据库持久化目录
-/postgres-data/
-
-# 数据库备份（建议仅本地保存，不提交仓库）
-/backups/
-/backups/*.dump
-/backups/*.sql
-/backups/*.log
-/backups/*.json
-/backups/*.tar.gz
-/backups/*.zip
-/backup_proj_unihome.sql
-.env.bak.*
-
-# 本地临时检查文件
-/backup*_list.txt
-
-# 打包与部署产物
-/deploy-pkg/ # legacy
-/proj-unihome-deploy-bundle/
-/proj-unihome-cms-patch-bundle/
+# Deployment artifacts
+deploy-pkg/
+proj-unihome-deploy-bundle/
+proj-unihome-cms-patch-bundle/
 *.tar.gz
+
+# Platform configuration
+.vercel/

@@ -1,10 +1,10 @@
 # ops 目录说明（部署与运维）
 
-本目录用于集中管理本项目的 **Docker/部署/运维自动化**。业务代码仍在 `src/`，这里存放“如何构建、如何打包、如何上线、如何更新”相关的工具与规范。
+本目录管理 frontend 应用的 **Docker、部署与运维自动化**。业务代码位于同级 `src/`；本 README 中的全部命令均从 `frontend/` 运行。
 
 ## 目录结构
 
-### `ops/docker/`
+### `docker/`
 
 - `Dockerfile`
   - 生产镜像构建文件（多阶段构建 + Next.js `standalone` 输出）
@@ -15,12 +15,14 @@
   - 生产编排（源码构建模式）：提供 `app + postgres` 的编排示例
   - 用于在“服务器可构建镜像”的场景下直接 `docker compose up --build`
 
-### `ops/env/`
+本地开发 Compose 使用 `POSTGRES_VOLUME_NAME` 指定 external Docker 卷，默认值为 `proj_unihome_frontend_postgres_data`。首次启动默认环境前需创建该卷；迁移已有 CMS 数据时，在 `.env` 中设为原卷名，且不要删除该卷。`POSTGRES_HOST_PORT`、`MAILPIT_SMTP_PORT` 和 `MAILPIT_WEB_PORT` 可覆盖默认宿主机端口。
+
+### `env/`
 
 - `.env.production.example`
   - 生产环境 `.env.production` 模板（供在服务器上手工维护使用）
 
-### `ops/deploy/`
+### `deploy/`
 
 - `create-deploy-bundle.sh`
   - **本地一键生成部署包**：`proj-unihome-deploy-bundle.tar.gz`
@@ -67,8 +69,8 @@ npm run deploy:bundle:init
 ```
 
 产物：
-- 根目录生成 `proj-unihome-deploy-bundle.tar.gz`
-- 生成中间目录 `proj-unihome-deploy-bundle/`（已在 `.gitignore/.dockerignore` 忽略，不会进仓库）
+- `frontend/` 根目录生成 `proj-unihome-deploy-bundle.tar.gz`。
+- 中间目录为 `frontend/proj-unihome-deploy-bundle/`，已由应用 `.gitignore` 与 `.dockerignore` 忽略。
 
 ### 2) 上传到服务器并首次部署
 

@@ -27,12 +27,12 @@
 
 ## 代码结构
 
-搜索收录相关代码集中在：
+搜索收录相关代码位于 `frontend/`：
 
-- `src/app/robots.ts`：生成 `robots.txt`
-- `src/app/sitemap.ts`：生成 `sitemap.xml`
-- `src/app/[locale]/layout.tsx`：页面 SEO metadata 和百度验证 meta
-- `public/baidu_verify_codeva-8hCxnEikGb.html`：百度文件验证
+- `frontend/src/app/robots.ts`：生成 `robots.txt`
+- `frontend/src/app/sitemap.ts`：生成 `sitemap.xml`
+- `frontend/src/app/[locale]/layout.tsx`：页面 SEO metadata 和百度验证 meta
+- `frontend/public/baidu_verify_codeva-8hCxnEikGb.html`：百度文件验证
 
 当前 `robots.txt` 会输出：
 
@@ -290,6 +290,7 @@ unset BAIDU_PUSH_TOKEN
 搜索验证相关代码或文件变更后，需要执行常规应用更新：
 
 ```bash
+cd frontend
 npm run deploy:aliyun:update
 ```
 
@@ -377,8 +378,8 @@ curl -sS https://unitc.cn/baidu_verify_codeva-8hCxnEikGb.html
 
 如果返回 404，需要确认：
 
-- 文件是否位于 `public/` 目录。
-- 是否已经执行 `npm run deploy:aliyun:update`。
+- 文件是否位于 `frontend/public/` 目录。
+- 是否已从 `frontend/` 执行 `npm run deploy:aliyun:update`。
 - Nginx 是否正常转发到应用。
 
 ### 百度 HTML 标签验证失败

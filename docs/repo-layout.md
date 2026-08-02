@@ -1,111 +1,62 @@
 # 仓库布局说明
 
-本文描述当前仓库的职责边界，以及未来若出现独立业务后端时的演进方向。  
-**目标是让目录可读，而不是为了“看起来像 monorepo”而强行搬家。**
+## 当前工作区
 
-## 1. 当前形态（保持）
-
-本仓库是**单应用产品仓**：
-
-- 前台官网（Next.js App Router）
-- Payload CMS Admin（`/admin`）
-- Payload API（`/api`）
-- PostgreSQL 内容数据
-- 本地/生产运维脚本
-
-三者运行在**同一个 Next.js 进程**中，不是前后端分两个 git 仓库。
+仓库为未来多应用演进预留顶层边界；当前只有一个可部署应用。`frontend/` 仍是 Next.js、Payload CMS Admin、Payload API 与 PostgreSQL 内容模型共存的单体应用，不拆分为独立前后端服务。
 
 ```text
 proj_unihome/
-├─ src/                 # 应用主体（前台 + CMS 接入）
-│  ├─ app/              # 路由：前台 [locale] + Payload admin/api
-│  ├─ components/       # 前台 UI
-│  ├─ payload/          # 内容模型：collections / globals / blocks / admin
-│  ├─ lib/              # 取数、SEO、业务 helper
-│  ├─ i18n/             # next-intl 配置
-│  ├─ migrations/       # Payload schema migrations
-│  └─ styles/ types/
-├─ public/              # 静态资源
-├─ messages/            # 前台文案 JSON；部分 seed 仍会读取
-├─ scripts/             # CMS 检查 / seed / 发布 / 补丁 / 备份脚本
-├─ ops/                 # Docker、部署包、远端部署、环境模板
-├─ docs/                # 当前文档（历史材料在 docs/archive）
-├─ media/               # 本地 CMS 上传目录（gitignore，勿提交）
-├─ backups/             # 本地备份（gitignore，勿提交）
-├─ payload.config.ts    # Payload 入口（与 Next 同仓）
-├─ next.config.mjs
-├─ package.json
-└─ version.md
+├─ frontend/                 # 当前可部署应用
+│  ├─ src/                   # Next.js 路由、组件、Payload、i18n、迁移与共享逻辑
+│  ├─ public/                # Next.js 静态资源
+│  ├─ messages/              # next-intl 文案与部分 CMS seed 输入
+│  ├─ scripts/               # CMS 与应用运维脚本
+│  ├─ ops/                   # Docker、部署、远程操作与环境模板
+│  ├─ media/                 # 本地 Payload 上传文件（忽略）
+│  ├─ backups/               # 本地 CMS 与数据库备份（忽略）
+│  ├─ package.json           # 应用依赖、命令与版本真值
+│  ├─ payload.config.ts      # Payload 入口
+│  └─ AGENTS.md              # 应用开发、CMS、部署与验证规则
+├─ docs/                     # 跨应用架构与运维文档
+├─ AGENTS.md                 # 工作区边界与协作规则
+├─ README.md                 # 工作区入口
+├─ version.md                # 仓库级变更日志与提交规范
+└─ .gitignore                # 工作区忽略规则
 ```
 
-## 2. 职责边界（读代码时按这个分）
+所有 Node、CMS、Docker 构建与部署命令必须在 `frontend/` 运行。根目录不提供代理 `package.json`、workspace 或旧路径兼容层。
+
+## 应用职责边界
+
+- 前台展示：`frontend/src/app/[locale]/`、`frontend/src/components/`、`frontend/messages/`。
+- 内容后端：`frontend/src/payload/`、`frontend/payload.config.ts`、`frontend/src/migrations/`。
+- 共享取数与业务逻辑：`frontend/src/lib/`。
+- 内容运维：`frontend/scripts/payload/`。
+- 部署运维：`frontend/ops/`、`frontend/scripts/ops/`。
+- 本地运行数据：`frontend/media/`、`frontend/backups/`、`frontend/node_modules/`、`frontend/.next/`；均不提交。
+
+`pages` collection 保存页面骨架与 blocks；`caseStudies`、`products`、`news` 等保存业务实体。列表 block 只保存筛选和数量，页面渲染时查询对应 collection。
+
+## 未来 backend 边界
+
+仅当新增服务可独立部署时，才创建 `backend/`。它必须具有独立依赖清单、运行配置、部署单元，以及明确的 API 与数据所有权。
 
 ```text
-┌──────────────────┬────────────────────────────────────────────┐
-│ 边界             │ 目录 / 入口                                │
-├──────────────────┼────────────────────────────────────────────┤
-│ 前台展示         │ src/app/[locale]、src/components、messages │
-│ 内容后端（CMS）  │ src/payload、payload.config.ts、migrations │
-│ 共享取数层       │ src/lib/payload.ts 等                      │
-│ 内容运维         │ scripts/payload/**                         │
-│ 部署运维         │ ops/**                                     │
-│ 本地数据（不入库）│ media/、backups/、node_modules/、.next/    │
-└──────────────────┴────────────────────────────────────────────┘
+frontend/
+   │  明确 HTTP、队列或版本化 API 契约
+   ▼
+backend/
 ```
 
-### 页面 vs 业务条目
+- 不创建空 `backend/`、`packages/` 或根 workspace 配置。
+- `backend/` 不得直接导入 `frontend/src/**`，也不得通过未定义的内部方式写入 Payload 或 PostgreSQL。
+- 仅在真实跨应用复用出现后，再评估 `packages/` 中的 API contract 或共享类型。
 
-- `pages` 集合：页面骨架与 blocks（模块拼装）
-- `caseStudies` / `products` / `news` 等：业务实体
-- 列表类 block（如 `caseStudiesList`、`newsShowcase`）只保存筛选/数量配置，真正列表在渲染时再查询对应集合
+## 相关文档
 
-## 3. 根目录里常见但“看起来乱”的目录
-
-这些目录**多数是正确且必要的**，只是不应提交到 git：
-
-| 路径 | 作用 | 是否应删除 |
-|---|---|---|
-| `media/` | CMS 上传文件 | 否（本地需要） |
-| `backups/` | 本地/同步备份 | 否（可按保留策略瘦身） |
-| `node_modules/` | 依赖 | 否 |
-| `.next/` | 构建缓存 | 可删，会再生 |
-| `proj-unihome-*-bundle*` | 部署/补丁产物 | 可删，用脚本重建 |
-
-AI/编辑器本地缓存（`.kilo/`、`.superpowers/`、`.antigravitycli/` 等）应被 gitignore，不参与产品逻辑。
-
-## 4. 未来演进（暂不施工）
-
-当出现**第二个可独立部署服务**（例如业务 API、worker）时，再物理升级为：
-
-```text
-proj_unihome/
-├─ apps/
-│  ├─ web/              # 当前 Next + Payload 迁入
-│  └─ api/              # 新业务后端
-├─ packages/
-│  ├─ content-schema/   # 共享类型 / 校验
-│  └─ api-client/
-├─ ops/
-├─ scripts/ 或 tooling/
-└─ docs/
-```
-
-在此之前：
-
-- **不要**为了目录美观把 `src/` 整包搬到 `apps/web/`
-- **不要**过早拆成 frontend / backend 两个 git 仓库
-
-触发条件（满足 2 条以上再考虑搬家）：
-
-1. 后端服务不只服务本官网
-2. 需要独立扩缩容或独立发布窗口
-3. 需要跨应用共享类型/SDK
-4. 不同团队对前后端有硬隔离需求
-
-## 5. 相关文档
-
-- 总览：`docs/overview.md`
-- 开发：`docs/development.md`
-- 部署：`docs/deployment.md`
-- CMS：`docs/cms.md`
-- 生产 CMS 补丁：`docs/production-cms-patch-flow.md`
+- `overview.md`：系统架构与路由。
+- `development.md`：在 `frontend/` 启动本地开发环境。
+- `cms.md`：Payload 内容模型与 CMS 命令。
+- `deployment.md`：应用部署模型。
+- `production-cms-patch-flow.md`：生产 CMS 数据补丁流程。
+- `database.md`：数据库、备份、恢复与媒体权限。

@@ -76,11 +76,12 @@ media_backup_20260509_163411.tar.gz    321M
 
 ### 2. 执行代码更新发布
 
-执行位置：本地 WSL 项目目录
+执行位置：当时的本地 WSL 项目根目录。当前仓库结构下，同类命令从 `frontend/` 执行。
 
 执行命令：
 
 ```bash
+cd frontend
 npm run deploy:aliyun:update
 ```
 

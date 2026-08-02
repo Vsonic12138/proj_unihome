@@ -13,4 +13,4 @@ These wrappers use `OPS_HOST` to override the default SSH alias (`unibot_aliyun`
 | `logs-app.sh` | Show the latest 100 application log lines; supports `--tail N` and `--follow`. |
 | `sync-from-prod.sh` | Replace local CMS data with production data after typing `yes`. |
 
-Use `--help` with any script for its arguments. The wrappers are also exposed through the `ops:*` npm scripts in the repository root.
+Use `--help` with any script for its arguments. The wrappers are exposed through the `ops:*` npm scripts in `frontend/package.json`; run them from `frontend/`.

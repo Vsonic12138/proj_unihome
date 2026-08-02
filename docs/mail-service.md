@@ -17,12 +17,12 @@
 
 ## 代码结构
 
-邮件相关代码集中在：
+邮件相关代码位于 `frontend/`：
 
-- `src/app/api/public/tickets/route.ts`：公开工单提交接口
-- `src/lib/tickets/notification.ts`：邮件发送入口和供应商选择逻辑
-- `src/lib/tickets/notificationTemplate.ts`：工单邮件主题、纯文本和 HTML 模板
-- `src/lib/tickets/__tests__/notificationTemplate.test.ts`：邮件模板测试
+- `frontend/src/app/api/public/tickets/route.ts`：公开工单提交接口
+- `frontend/src/lib/tickets/notification.ts`：邮件发送入口和供应商选择逻辑
+- `frontend/src/lib/tickets/notificationTemplate.ts`：工单邮件主题、纯文本和 HTML 模板
+- `frontend/src/lib/tickets/__tests__/notificationTemplate.test.ts`：邮件模板测试
 
 当前发送优先级：
 
@@ -92,6 +92,7 @@ SMTP 密码属于敏感信息，不应提交到 Git，也不应写入文档。
 启动本地 PostgreSQL 和 Mailpit：
 
 ```bash
+cd frontend
 npm run docker:up:dev:db
 ```
 
@@ -103,9 +104,7 @@ http://localhost:8025
 
 本地 `.env` 可参考：
 
-```text
-ops/env/.env.local.mailpit.example
-```
+frontend/ops/env/.env.local.mailpit.example
 
 本地 SMTP 示例：
 
@@ -141,6 +140,7 @@ docker compose --env-file ../shared/.env.production up -d app
 如果同时有代码改动，例如邮件模板更新，需要执行常规应用更新：
 
 ```bash
+cd frontend
 npm run deploy:aliyun:update
 ```
 
@@ -192,6 +192,7 @@ HTML 邮件模板使用官网风格：
 代码级验证：
 
 ```bash
+cd frontend
 node --import tsx/esm --test \
   src/lib/tickets/__tests__/notificationTemplate.test.ts \
   src/lib/tickets/__tests__/clientIp.test.ts \
@@ -201,6 +202,7 @@ node --import tsx/esm --test \
 完整构建验证：
 
 ```bash
+cd frontend
 npm run build
 ```
 

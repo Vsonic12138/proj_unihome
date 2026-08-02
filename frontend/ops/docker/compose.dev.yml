@@ -15,8 +15,8 @@ services:
       POSTGRES_USER: proj_unihome
       POSTGRES_PASSWORD: proj_unihome_password
     volumes:
-      # 使用 Docker 命名卷持久化数据：关机/WSL2 停止不会丢失
-      # 注意：不要执行 `docker compose down -v`，否则会删除该卷数据
+      # 固定 external 卷名以保持重组前的本地 CMS 数据。
+      # 不要执行 `docker compose down -v`，否则会删除该卷数据。
       - proj_unihome_postgres_data:/var/lib/postgresql/data
 
   mailpit:
@@ -24,8 +24,10 @@ services:
     container_name: proj_unihome_mailpit
     restart: unless-stopped
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_WEB_PORT:-8025}:8025"
 
 volumes:
   proj_unihome_postgres_data:
+    external: true
+    name: ${POSTGRES_VOLUME_NAME:-proj_unihome_frontend_postgres_data}

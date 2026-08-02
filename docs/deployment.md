@@ -2,6 +2,8 @@
 
 本文档说明当前仓库的生产部署方式。以阿里云 ECS 为主，部署模型以本地构建部署包再上传服务器为准。
 
+本地应用命令和路径均以 `frontend/` 为工作目录；生产服务器目录 `/opt/proj_unihome` 与容器名称保持不变。
+
 ## 当前结论
 
 当前推荐的生产发布方式是：
@@ -12,7 +14,7 @@
 
 ## 部署模型
 
-部署包由 `ops/deploy/create-deploy-bundle.sh` 生成，分为两类：
+部署包由 `frontend/ops/deploy/create-deploy-bundle.sh` 生成，分为两类：
 
 - `init`
   - 用于首次部署或恢复
@@ -24,6 +26,7 @@
 常用命令：
 
 ```bash
+cd frontend
 npm run deploy:bundle:init        # [本地执行] 生成完整部署包：包含应用镜像、Postgres 镜像、本地数据库 dump、CMS 快照及媒体备份，适用于首次部署或灾备恢复
 npm run deploy:bundle:update      # [本地执行] 生成更新部署包：仅包含应用镜像及部署脚本，体积较小，适用于日常代码更新，不会覆盖服务器的数据库和媒体数据
 npm run deploy:aliyun:bootstrap   # [本地执行] 远程初始化阿里云服务器：安装 Docker、Nginx 并配置基础的反向代理，准备生产目录环境
@@ -39,6 +42,7 @@ npm run deploy:aliyun:cms-patch   # [本地执行] 上传生产 CMS 补丁包；
 当发布内容依赖新的 Payload schema 或需要写入生产 CMS 数据时，使用独立 CMS 补丁流程：
 
 ```bash
+cd frontend
 npm run deploy:aliyun:update             # 先发布包含新 schema 的应用
 npm run deploy:aliyun:cms-patch          # 再上传 CMS 补丁包
 npm run deploy:aliyun:cms-patch -- --apply  # 或上传后立即备份并执行补丁
@@ -86,6 +90,7 @@ npm run deploy:aliyun:cms-patch -- --apply  # 或上传后立即备份并执行�
 当前仓库已经提供阿里云一键脚本：
 
 ```bash
+cd frontend
 npm run deploy:aliyun:bootstrap   # [本地执行] 远程初始化服务器环境（Docker/Nginx/目录）
 npm run deploy:aliyun:init        # [本地执行] 远程首次部署全量包（含数据库与媒体初始化）
 npm run deploy:aliyun:update      # [本地执行] 远程更新部署增量包（仅更新代码镜像）
@@ -104,7 +109,7 @@ npm run deploy:aliyun:cms-patch   # [本地执行] 上传生产 CMS 补丁包；
 
 生产环境变量以 `shared/.env.production` 为准。示例模板见：
 
-- `ops/env/.env.production.example`
+- `frontend/ops/env/.env.production.example`
 
 至少需要确认以下配置：
 

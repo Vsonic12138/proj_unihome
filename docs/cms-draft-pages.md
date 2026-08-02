@@ -38,6 +38,7 @@
 可用以下命令核对当前草稿页：
 
 ```bash
+cd frontend
 node --env-file=.env --import tsx/esm -e '
 import { getPayload } from "payload";
 import config from "./payload.config.ts";

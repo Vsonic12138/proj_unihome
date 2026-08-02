@@ -1,6 +1,6 @@
 # 变更日志与版本号更新工作流
 
-本文档记录了在本项目中进行代码提交前，更新版本号和生成变更日志的标准工作流程。本流程严格遵循 `version.md` 中的规范，确保 `package.json` 中的版本号始终作为唯一真值源。
+本文档记录了在本项目中进行代码提交前，更新版本号和生成变更日志的标准工作流程。本流程严格遵循仓库根目录 `version.md` 中的规范，确保 `frontend/package.json` 中的版本号始终作为唯一真值源。
 
 ## 前置要求
 
@@ -11,30 +11,31 @@
 
 在每次提交 (Commit) 之前，必须执行以下三个步骤：
 
-### 步骤 1: 运行版本更新脚本
-
-根据本次提交的变更类型，在项目根目录运行对应的 npm 脚本，安全地递增版本号。该操作会自动更新 `package.json` 和 `package-lock.json` 中的 `version` 字段，且不会自动创建 git tag。
+根据本次提交的变更类型，在 `frontend/` 目录运行对应的 npm 脚本，安全地递增版本号。该操作会自动更新 `frontend/package.json` 和 `frontend/package-lock.json` 中的 `version` 字段，且不会自动创建 git tag。
 
 - **如果是新增功能、重构或删除类变更 (`feat` / `refactor` / `remove`):**
   ```bash
+  cd frontend
   npm run version:minor
   ```
 
 - **如果是修复、文档、样式或日常维护类变更 (`fix` / `docs` / `ui` / `chore` / `test`):**
   ```bash
+  cd frontend
   npm run version:patch
   ```
 
 > ⚠️ **注意**: 如果是重大架构重构导致的不兼容变更，需要手动递增 MAJOR 版本号（如 `npm version major --no-git-tag-version`）。
 
-### 步骤 2: 补充变更日志 (version.md)
+### 步骤 2: 补充根目录变更日志 (`version.md`)
 
-1. 运行变更日志生成脚本（此脚本目前在本地可用，如果没有，请手动在 `version.md` 顶部插入模板）。
+1. 在 `frontend/` 目录运行变更日志生成脚本（此脚本目前在本地可用，如果没有，请手动在根目录 `version.md` 顶部插入模板）。
    ```bash
+   cd frontend
    npm run changelog
    ```
 2. 按照命令行提示回答关于类型、作用域和简要说明的问题。
-3. 打开根目录的 `version.md`，在文件顶部的历史记录之前（通常在“版本号更新工作流”说明之后），找到刚刚插入（或手动插入）的变更模板。
+3. 打开仓库根目录的 `version.md`，在文件顶部的历史记录之前（通常在“版本号更新工作流”说明之后），找到刚刚插入（或手动插入）的变更日志模板。
 4. **填写真实内容**: 必须确保填写的变更日志实事求是，与本次提交的代码修改强相关。
    - **类型 (type)** 和 **范围 (scope)** 必须填写。
    - **说明**: 用一段话概括核心变更。
@@ -79,14 +80,14 @@ VX.Y.Z type(scope): 简要描述
 
 ### 步骤 3: 暂存文件 (git add)
 
-确认 `package.json`、`package-lock.json` 和 `version.md` 的版本号完全一致后，将文件加入暂存区。
+确认 `frontend/package.json`、`frontend/package-lock.json` 和根目录 `version.md` 的版本号完全一致后，将文件加入暂存区。
 
 **⚠️ 关键规则（针对 AI 助手）：仅执行 `git add`，绝对不要自动执行 `git commit`。** 必须将最终的提交流程留给开发人员手动执行和确认。
 
 1. **暂存文件**：
    将你的业务代码文件以及三个版本控制相关文件一起添加到暂存区。
    ```bash
-   git add package.json package-lock.json version.md <其他你修改的文件>
+   git add frontend/package.json frontend/package-lock.json version.md <其他你修改的文件>
    ```
 
 2. **人工提交代码 (手动执行)**：

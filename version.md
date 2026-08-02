@@ -1,6 +1,6 @@
 # 更新日志
 
-本文件记录项目的所有版本变更。**版本号唯一真值源为项目根目录的 `package.json`**，提交时请同步更新此文件。
+本文件记录当前应用的所有版本变更。**版本号唯一真值源为 `frontend/package.json`**，提交时请同步更新本文件。
 
 ---
 
@@ -23,11 +23,13 @@
 
 ## Commit 信息格式
 
-```
+```text
 VX.Y.Z type(scope): 简要描述
+
+一至两句说明改动原因与预期效果。
 ```
 
-> 版本号必须与 `package.json` 保持一致。提交前请先更新 `package.json` 中的版本号，再写 commit message。
+> 标题与正文之间保留一个空行。版本号必须与 `frontend/package.json` 保持一致；提交前请先更新版本号，再写 commit message。
 
 **变更类型 (type) 与递增对应：**
 
@@ -51,19 +53,36 @@ VX.Y.Z type(scope): 简要描述
 每次提交前，按以下步骤操作：
 
 ```bash
-# Step 1: 在根目录运行版本更新脚本
+# Step 1: 在 frontend/ 目录运行版本更新脚本
+cd frontend
 npm run version:minor   # feat / refactor / remove 类变更
 npm run version:patch   # fix / docs / ui / chore / test 类变更
 
-# Step 2: 在 version.md 历史日志顶部插入本次变更记录（版本号须与 package.json 一致）
+# Step 2: 在仓库根目录 `version.md` 历史日志顶部插入本次变更记录（版本号须与 `frontend/package.json` 一致）
 
-# Step 3: git add + git commit
+# Step 3: 在仓库根目录执行 git add + git commit
 ```
 
 **示例：**
 - `V1.21.0 feat(i18n): 新增韩语支持`
 - `V1.21.1 ui(components): 修复导航栏移动端显示异常`
 - `V1.22.0 refactor(pages): 重构产品详情页数据流`
+
+---
+
+V1.37.0 refactor(frontend): 收敛应用至 frontend 目录
+
+类型: refactor
+
+范围: frontend
+
+说明:
+将当前 Next.js、Payload、CMS 脚本、部署配置和本地运行数据统一迁入 frontend/，为未来独立 backend 服务保留顶层边界；现有前台、Admin、API 和生产服务拓扑保持不变。
+
+影响范围:
+- 应用命令必须从 frontend/ 运行。
+- 根目录保留工作区入口、共享规则、文档、版本日志和忽略配置。
+- 未新增 backend 服务、根 workspace 或旧路径兼容层。
 
 ---
 

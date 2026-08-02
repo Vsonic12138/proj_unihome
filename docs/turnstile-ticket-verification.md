@@ -31,21 +31,21 @@
 
 前端验证码组件：
 
-- `src/components/TurnstileWidget/index.tsx`
-- `src/components/Contact/index.tsx`
+- `frontend/src/components/TurnstileWidget/index.tsx`
+- `frontend/src/components/Contact/index.tsx`
 
 服务端验证码校验：
 
-- `src/lib/tickets/turnstile.ts`
-- `src/lib/tickets/turnstileConfig.ts`
-- `src/app/api/public/tickets/route.ts`
+- `frontend/src/lib/tickets/turnstile.ts`
+- `frontend/src/lib/tickets/turnstileConfig.ts`
+- `frontend/src/app/api/public/tickets/route.ts`
 
 部署和环境变量：
 
-- `ops/docker/Dockerfile`
-- `ops/deploy/create-deploy-bundle.sh`
-- `ops/deploy/remote/aliyun-deploy.sh`
-- `ops/env/.env.production.example`
+- `frontend/ops/docker/Dockerfile`
+- `frontend/ops/deploy/create-deploy-bundle.sh`
+- `frontend/ops/deploy/remote/aliyun-deploy.sh`
+- `frontend/ops/env/.env.production.example`
 - 生产服务器：`/opt/proj_unihome/shared/.env.production`
 
 ## 环境变量
@@ -189,6 +189,7 @@ curl -sS -X POST https://unitc.cn/api/public/tickets \
 部署前本地验证：
 
 ```bash
+cd frontend
 node --import tsx/esm --test \
   src/lib/tickets/__tests__/clientIp.test.ts \
   src/lib/tickets/__tests__/turnstileConfig.test.ts
@@ -250,6 +251,7 @@ TURNSTILE_SECRET_KEY=...
 然后在本地重新构建并发布：
 
 ```bash
+cd frontend
 npm run deploy:aliyun:update
 ```
 
@@ -262,7 +264,7 @@ npm run deploy:aliyun:update
 如果需要临时关闭验证码：
 
 1. 从生产 `.env.production` 中同时移除 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` 和 `TURNSTILE_SECRET_KEY`。
-2. 重新执行 `npm run deploy:aliyun:update`。
+2. 在 `frontend/` 重新执行 `npm run deploy:aliyun:update`。
 3. 保留 Nginx `form_limit` 和应用内 spam protection。
 
 ## 后续调整

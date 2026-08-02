@@ -2,6 +2,8 @@
 
 本文档说明如何将已经在代码中定义、但需要写入生产数据库和媒体库的 CMS 内容补丁发布到阿里云生产环境。
 
+所有本地应用命令均从 `frontend/` 执行；生产服务器目录 `/opt/proj_unihome` 不变。
+
 ## 适用场景
 
 使用本流程处理需要修改生产 CMS 数据的发布，例如：
@@ -31,18 +33,21 @@
 本地生成补丁包：
 
 ```bash
+cd frontend
 npm run cms:patch:bundle
 ```
 
 上传到阿里云但不执行：
 
 ```bash
+cd frontend
 npm run deploy:aliyun:cms-patch
 ```
 
 上传并立即执行：
 
 ```bash
+cd frontend
 npm run deploy:aliyun:cms-patch -- --apply
 ```
 
@@ -50,16 +55,18 @@ npm run deploy:aliyun:cms-patch -- --apply
 
 当补丁依赖新的 Payload schema 时，按以下顺序发布：
 
-1. 本地确认版本号、`version.md` 和提交已经完成
+1. 本地确认 `frontend/package.json` 版本号、仓库根目录 `version.md` 和提交已经完成
 2. 本地构建并发布应用更新
 
 ```bash
+cd frontend
 npm run deploy:aliyun:update
 ```
 
 3. 本地上传 CMS 补丁包
 
 ```bash
+cd frontend
 npm run deploy:aliyun:cms-patch
 ```
 
@@ -87,6 +94,7 @@ SERVER_DIR=/opt/proj_unihome bash run-production-cms-patch.sh apply
 也可以将第 3 到第 6 步合并为：
 
 ```bash
+cd frontend
 npm run deploy:aliyun:cms-patch -- --apply
 ```
 
@@ -118,7 +126,7 @@ INCLUDE_MEDIA=true bash backup.sh run
  - 定向执行已审阅的 News migration（不执行线上未登记的历史 migration）
  - 定向执行案例 `sortOrder` migration（`case_studies.sort_order` / `_case_studies_v.version_sort_order`）
  - 首页 `sponsorLogos` 区块写入
- - `public/images/sponsors/` 下的赞助商 Logo 媒体注册
+ - `frontend/public/images/sponsors/` 下的赞助商 Logo 媒体注册
  - 中英日首页赞助商字段内容
  - 演示新闻条目 upsert 与首页 `newsShowcase` 区块写入
 
