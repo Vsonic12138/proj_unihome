@@ -11,8 +11,6 @@ type NavigationItem = Navigation["items"][number];
 type FooterSection = NonNullable<Footer["sections"]>[number];
 
 const DOCUMENTATION_URL = "https://developer.unitc.cn";
-const RETIRED_PAGE_SLUG = "developers-knowledge-base";
-const DEVELOPER_PAGE_SLUG = "developers";
 
 const DOCUMENTATION_LABELS: Record<Locale, string> = {
   zh: "文档中心",
@@ -20,6 +18,12 @@ const DOCUMENTATION_LABELS: Record<Locale, string> = {
   ja: "ドキュメントセンター",
 };
 
+/**
+ * 将导航/页脚中指向旧知识库的链接替换为文档中心外链。
+ * 链接已是文档中心 URL 的项保持不变，因此重复执行无副作用。
+ * 页面发布状态（developers 发布、developers-knowledge-base 下线）不在本脚本处理，
+ * 由 Payload Admin 人工操作完成（见 docs/production-cms-patch-flow.md）。
+ */
 function replaceDocumentationLink(
   items: NavigationItem[] | null | undefined,
   locale: Locale,
@@ -53,23 +57,6 @@ async function main() {
   const payload = await getPayload({ config });
 
   try {
-    const retiredPages = await payload.find({
-      collection: "pages",
-      where: { slug: { equals: RETIRED_PAGE_SLUG } },
-      draft: true,
-      overrideAccess: true,
-      limit: 1,
-    });
-    const retiredPage = retiredPages.docs[0];
-    const developerPages = await payload.find({
-      collection: "pages",
-      where: { slug: { equals: DEVELOPER_PAGE_SLUG } },
-      draft: true,
-      overrideAccess: true,
-      limit: 1,
-    });
-    const developerPage = developerPages.docs[0];
-
     for (const locale of LOCALES) {
       const navigation = await payload.findGlobal({
         slug: "navigation",
@@ -100,38 +87,10 @@ async function main() {
           sections: replaceFooterDocumentationLink(footer.sections, locale),
         },
       });
-
-      if (retiredPage) {
-        await payload.update({
-          collection: "pages",
-          id: retiredPage.id,
-          locale,
-          draft: false,
-          overrideAccess: true,
-          data: {
-            _status: "draft",
-          },
-        });
-      }
-
-      if (developerPage) {
-        await payload.update({
-          collection: "pages",
-          id: developerPage.id,
-          locale,
-          draft: false,
-          overrideAccess: true,
-          data: {
-            _status: "published",
-          },
-        });
-      }
     }
 
     // eslint-disable-next-line no-console
-    console.log(
-      `[migrate] ${retiredPage ? "retired" : "did not find"} ${RETIRED_PAGE_SLUG}; ${developerPage ? "published" : "did not find"} ${DEVELOPER_PAGE_SLUG}; updated documentation links`,
-    );
+    console.log("[migrate] documentation center links synced (navigation/footer)");
   } finally {
     await Promise.race([
       payload.db.destroy?.(),

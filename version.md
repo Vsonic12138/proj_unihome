@@ -70,6 +70,42 @@ npm run version:patch   # fix / docs / ui / chore / test 类变更
 
 ---
 
+V1.38.1 fix(ops): CMS 补丁流程纳入文档中心链接迁移
+
+类型: fix
+
+范围: ops
+
+说明:
+将文档中心链接迁移纳入受控 CMS 补丁链路：补丁打包清单与执行序列登记 `migrate-documentation-center.ts`（仅替换导航/页脚旧知识库链接，幂等可重跑）；页面发布状态变更（developers 发布、旧页下线）不交由脚本自动执行，改为 Payload Admin 人工操作一次，避免补丁重跑覆盖人为状态；同步更正发布后检查项。
+
+实现细节:
+
+1. **补丁打包登记**
+   - `create-cms-patch-bundle.sh`：copy_path 清单加入 `scripts/payload/migrations/data/migrate-documentation-center.ts`，`CMS_PATCH_RELEASE.json` patches 列表加入 `documentation-center`。
+2. **补丁执行登记**
+   - `run-production-cms-patch.sh`：`cmd_check` 校验迁移脚本存在；`cmd_apply` 执行序列加入该迁移（在案例排序迁移之后）。
+3. **迁移脚本缩减**
+   - `migrate-documentation-center.ts` 仅替换 navigation/footer 旧链接为 `https://developer.unitc.cn`；移除 developers 发布与旧页下线逻辑，状态变更由 Admin 人工操作（Payload 版本历史留痕）。
+4. **文档同步**
+   - `docs/production-cms-patch-flow.md`：新增“文档中心迁移（一次性）”章节，说明人工状态操作步骤；发布后检查项更正（developers 应 200、旧地址 404、公开 API 返回空）。
+
+文件变更:
+- `frontend/scripts/payload/ops/create-cms-patch-bundle.sh`
+- `frontend/ops/deploy/run-production-cms-patch.sh`
+- `frontend/scripts/payload/migrations/data/migrate-documentation-center.ts`
+- `docs/production-cms-patch-flow.md`
+- `frontend/package.json` / `frontend/package-lock.json`
+
+影响范围:
+- CMS 补丁包结构新增一个内容迁移条目；链接迁移幂等，不影响既有补丁脚本。
+- 页面发布状态不再由脚本管理，改由 Admin 人工操作。
+
+发布顺序:
+- 先部署应用（V1.38.1），再构建并执行 CMS 补丁（链接迁移，自动备份），最后由管理员在 Payload Admin 人工发布 developers、下线旧页。
+
+---
+
 V1.38.0 feat(developers): 官网文档中心切换至 developer.unitc.cn
 
 类型: feat

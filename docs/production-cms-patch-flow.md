@@ -186,6 +186,20 @@ db_backup_YYYYMMDD_HHMMSS.dump.gz
 
 回滚生产数据库和媒体属于高风险操作，应在维护窗口手动执行，并先停止 app 容器。
 
+## 文档中心迁移（一次性）
+
+应用 V1.38.x 与对应 CMS 补丁部署完成后，仍需在 Payload Admin 人工完成两项页面状态变更（不通过脚本自动执行，避免补丁重跑覆盖人为状态）：
+
+| 操作 | 位置 | 动作 |
+| --- | --- | --- |
+| `developers` 页面 | Admin → 页面 → developers | 发布（published） |
+| `developers-knowledge-base` 页面 | Admin → 页面 → developers-knowledge-base | 下线（draft） |
+
+说明：
+
+- CMS 补丁中的 `migrate-documentation-center.ts` 只替换导航/页脚旧链接为 `https://developer.unitc.cn`，幂等可重跑，**不修改页面发布状态**。
+- 页面状态变更由管理员在 Admin 手工执行一次（Payload 版本历史留痕），不依赖脚本重跑。
+
 ## 发布后检查
 
 执行补丁后检查：
@@ -201,7 +215,10 @@ curl -I https://<your-domain>/ja
 - 中文、英文、日文首页都能访问
 - 赞助商 Logo 区块出现
 - Logo 图片可以加载
-- `/zh/developers` 仍为不发布页面，不应恢复为可访问状态
+- `/zh/developers` 开发者服务入口页可访问（HTTP 200），页面显示文档中心外链 CTA
+- 旧知识库地址 `/zh/developers/knowledge-base` 返回 404
+- 导航/页脚“文档中心”外链指向 `https://developer.unitc.cn`（新标签页打开）
+- Payload API 公开查询 `developers-knowledge-base` 返回空（`GET /api/pages?where[slug][equals]=developers-knowledge-base` 的 `totalDocs=0`）
 
 ## 常见问题
 
