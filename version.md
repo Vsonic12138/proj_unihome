@@ -70,6 +70,56 @@ npm run version:patch   # fix / docs / ui / chore / test 类变更
 
 ---
 
+V1.38.0 feat(developers): 官网文档中心切换至 developer.unitc.cn
+
+类型: feat
+
+范围: developers
+
+说明:
+将官网知识库入口整体切换至外部文档中心 developer.unitc.cn（探码科技 Baklib 托管）：导航/页脚/开发者服务页/产品详情页统一指向新域名外链，并完善外链安全属性与新标签页可访问性说明；旧知识库路由退役并返回 404，CMS 页面保留为草稿供内部追溯；清理旧语雀知识库数据源与专项 seed，防止历史内容被重新公开。
+
+实现细节:
+
+1. **公开入口切换**
+   - Header 主菜单/子菜单与 Footer 栏目外链改用原生 `<a>` + `target="_blank"` + `rel="noopener noreferrer"`，站内链接保持 next/link；新标签页提示文案迁入 messages 三语。
+   - 开发者服务页新增三语“访问文档中心”CTA；产品详情页知识库卡片改名为“文档中心/Documentation/ドキュメントセンター”并指向新域名。
+2. **旧知识库退役**
+   - 删除 `/[locale]/developers/knowledge-base` 前台路由（旧地址 404）；移除 CMS 预览映射与 sitemap 旧输出，sitemap 改为显式 slug 白名单（含 error 页）。
+   - 删除 `seed-knowledge-base.ts` 与 `cms:seed:knowledge-base` 命令，清理三语 pages.json 中旧语雀数据；基础 seed 不再创建旧知识库页面。
+3. **CMS 状态治理**
+   - 新增 `cms:data:migrate:documentation-center` 一次性内容迁移：更新三语 navigation/footer 外链、将 `developers-knowledge-base` 显式置为 draft、将 `developers` 入口页发布为 published；幂等可重跑。
+   - `ops/publish.ts` 显式写入 `_status`（修复草稿无法可靠公开的历史缺陷），并跳过 `developers-knowledge-base` 防止批量发布误发布。
+4. **国际化收口**
+   - 新增 CTA/卡片/新标签提示文案全部迁入 `messages/{zh,en,ja}`，组件通过 next-intl 取词，无硬编码用户文案。
+
+文件变更:
+- `frontend/src/components/Header/index.tsx`（外链安全渲染、移除未使用 import）
+- `frontend/src/components/Footer/index.tsx`（外链安全渲染）
+- `frontend/src/app/[locale]/developers/page.tsx`（文档中心 CTA）
+- `frontend/src/app/[locale]/products/[slug]/page.tsx`（文档卡片切换）
+- `frontend/src/app/sitemap.ts`（slug 白名单）
+- `frontend/src/app/api/preview/route.ts`（移除旧映射）
+- `frontend/src/app/[locale]/developers/knowledge-base/page.tsx`（删除）
+- `frontend/scripts/payload/seed/seed-knowledge-base.ts`（删除）
+- `frontend/scripts/payload/seed/seed.ts`（导航/页面种子更新）
+- `frontend/scripts/payload/ops/publish.ts`（发布状态修复与退役保护）
+- `frontend/scripts/payload/migrations/data/migrate-documentation-center.ts`（新增）
+- `frontend/scripts/payload/README.md`
+- `frontend/package.json` / `frontend/package-lock.json`
+- `frontend/messages/{zh,en,ja}/{common,pages,products}.json`
+- `docs/cms-draft-pages.md`
+
+影响范围:
+- 官网公开入口变化：知识库 → 文档中心外链；旧知识库地址不再可用（404）。
+- CMS 数据变化：navigation/footer 外链、`developers` 发布、`developers-knowledge-base` 下线。
+
+发布顺序:
+- 先发布应用（V1.38.0），再在生产 CMS 执行 `cms:data:migrate:documentation-center`（或等价内容补丁）完成导航/页脚更新与旧页下线；本地数据库已执行该迁移。
+- 生产数据写入须遵循 `docs/production-cms-patch-flow.md`，不得跳过版本检查与备份。
+
+---
+
 V1.37.1 fix(cms): 补齐案例排序 schema 发布链路
 
 类型: fix

@@ -1,5 +1,11 @@
 {
   "products": {
+    "documentationCenter": {
+      "title": "ドキュメントセンター",
+      "description": "この製品に関する詳細な技術ドキュメント、チュートリアル、よくある質問をご覧ください。",
+      "cta": "表示する",
+      "newTabLabel": "表示する（新しいタブで開く）"
+    },
     "catalog": {
       "coreTitle": "7つのコア製品",
       "coreDescription": "入門から上級まで、K12から大学・研究までをカバー。",

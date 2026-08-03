@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
 import ImageGridWithLightbox from "@/components/Products/ImageGridWithLightbox";
 import SafeProductImage from "@/components/Products/SafeProductImage";
 import RichText from "@/components/payload/RichText";
@@ -508,26 +507,25 @@ const ProductDetailsPage = async ({ params }: PageParams) => {
         )}
 
         {/* Technical Specs */}
-        {/* Knowledge Base Redirect */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center rounded-lg border border-stroke bg-white p-6 dark:border-stroke-dark dark:bg-dark">
+        {/* Documentation Center */}
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-lg border border-stroke bg-white p-6 sm:flex-row sm:items-center dark:border-stroke-dark dark:bg-dark">
           <div>
             <h3 className="mb-2 text-xl font-semibold text-black dark:text-white">
-              {locale === "zh" ? "知识库" : locale === "ja" ? "ナレッジベース" : "Knowledge Base"}
+              {t("documentationCenter.title")}
             </h3>
             <p className="text-sm text-body-color dark:text-body-color-dark">
-              {locale === "zh" 
-                ? "获取更多关于该产品的技术文档、使用教程及常见问题解答。"
-                : locale === "ja"
-                ? "この製品に関する詳細な技術ドキュメント、チュートリアル、よくある質問をご覧ください。"
-                : "Get more technical documentation, tutorials, and FAQs about this product."}
+              {t("documentationCenter.description")}
             </p>
           </div>
-          <Link
-            href={`/${locale}/developers/knowledge-base`}
+          <a
+            href="https://developer.unitc.cn"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("documentationCenter.newTabLabel")}
             className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-3 text-center text-base font-medium text-white hover:bg-primary/90 transition-colors"
           >
-            {locale === "zh" ? "前往查看" : locale === "ja" ? "表示する" : "View Details"}
-          </Link>
+            {t("documentationCenter.cta")}
+          </a>
         </div>
       </div>
 

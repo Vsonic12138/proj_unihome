@@ -8,7 +8,7 @@
 
 | Slug | 中文标题 | 英文标题 | 日文标题 | 状态 | 说明 |
 | --- | --- | --- | --- | --- | --- |
-| `developers` | 学习资源 | Learning Resources | 学習リソース | draft | 历史总览页。页眉“学习资源”作为下拉菜单使用，父级不作为可点击入口；正式入口为 `developers/knowledge-base` 和 `developers/open-source`。 |
+| `developers-knowledge-base` | 知识库 | Knowledge Base | ナレッジベース | draft | 历史知识库页，内容已迁移至外部文档中心 `https://developer.unitc.cn`。页面保留为草稿供内部追溯，不再发布；公开入口由导航/页脚中的“文档中心”外链承担。 |
 | `case-studies` | 服务案例 | Service Cases | サービス事例 | draft | 案例总览占位页。当前正式入口为各案例分类页。 |
 | `case-studies-co-research` | 共研案例 | Joint Research | 共同研究 | draft | 预留分类页，内容未正式上线。 |
 | `case-studies-k12` | K12案例 | K12 Education | K12事例 | draft | 预留分类页，内容未正式上线。 |
@@ -20,12 +20,19 @@
 
 | Slug | 前台路径示例 | 说明 |
 | --- | --- | --- |
-| `developers-knowledge-base` | `/zh/developers/knowledge-base` | 学习资源下的知识库入口。 |
-| `developers-open-source` | `/zh/developers/open-source` | 学习资源下的开源项目入口。 |
+| `developers` | `/zh/developers` | 开发者服务入口页（页眉“开发者服务”父级下拉使用；页脚“开发者中心”直链），页面内提供文档中心外链 CTA 与开源项目等入口。 |
+| `developers-open-source` | `/zh/developers/open-source` | 开发者服务下的开源项目入口。 |
 | `case-studies-practical-teaching` | `/zh/case-studies/practical-teaching` | 实训教学案例入口。 |
 | `case-studies-sci-tech-innovation` | `/zh/case-studies/sci-tech-innovation` | 科技创新案例入口。 |
 | `case-studies-innovation-competition` | `/zh/case-studies/innovation-competition` | 创新竞赛案例入口。 |
 | `case-studies-training-base` | `/zh/case-studies/training-base` | 培训基地案例入口。 |
+
+## 文档中心
+
+- 官网知识库入口已切换为外链 `https://developer.unitc.cn`（探码科技 Baklib 托管）。
+- 旧地址 `/[locale]/developers/knowledge-base` 不再存在，返回 404；CMS 页面保留为草稿。
+- 不要通过 `cms:publish:*` 重新发布 `developers-knowledge-base`；`ops/publish.ts` 已显式跳过该 slug。
+- 导航/页脚中的文档中心外链在 Payload Admin（navigation / footer Globals）中维护，三语标签：文档中心 / Documentation / ドキュメントセンター。
 
 ## 维护规则
 

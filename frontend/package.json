@@ -1,6 +1,6 @@
 {
   "name": "proj_uinhome",
-  "version": "1.37.1",
+  "version": "1.38.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,7 +19,6 @@
     "cms:seed:images": "node --import tsx/esm scripts/payload/seed/seed-images.ts",
     "cms:seed:cases": "node --import tsx/esm scripts/payload/seed/seed-case-studies.ts",
     "cms:seed:news": "node --import tsx/esm scripts/payload/seed/seed-news.ts",
-    "cms:seed:knowledge-base": "node --import tsx/esm scripts/payload/seed/seed-knowledge-base.ts",
     "cms:backup:local": "bash scripts/payload/ops/backup-all.sh",
     "cms:local:patches": "node --import tsx/esm scripts/payload/ops/apply-local-cms-patches.ts",
     "cms:patch:bundle": "bash scripts/payload/ops/create-cms-patch-bundle.sh",
@@ -38,6 +37,7 @@
     "cms:data:migrate:footer:legal-labels": "node --import tsx/esm scripts/payload/migrations/data/migrate-footer-legal-labels.ts",
     "cms:data:migrate:cookie-privacy-link:localized": "node --import tsx/esm scripts/payload/migrations/data/migrate-cookie-privacy-link-localized.ts",
     "cms:data:migrate:cookie-policy-disclosure": "node --import tsx/esm scripts/payload/migrations/data/migrate-cookie-policy-disclosure.ts",
+    "cms:data:migrate:documentation-center": "node --import tsx/esm scripts/payload/migrations/data/migrate-documentation-center.ts",
     "cms:schema:create": "payload migrate:create",
     "cms:schema:migrate": "payload migrate",
     "cms:schema:status": "payload migrate:status",

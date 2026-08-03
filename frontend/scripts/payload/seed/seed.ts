@@ -418,8 +418,8 @@ async function main() {
             href: "/developers",
             children: [
               {
-                label: submenu?.knowledgeBase,
-                href: "/developers/knowledge-base",
+                label: submenu?.documentation,
+                href: "https://developer.unitc.cn",
               },
               { label: submenu?.openSource, href: "/developers/open-source" },
             ],
@@ -665,18 +665,12 @@ async function main() {
         | "about"
         | "contact"
         | "customSolutions"
-        | "knowledgeBase"
         | "openSource";
     }> = [
       { slug: "about", key: "about", kind: "about" },
       { slug: "contact", key: "contact", kind: "contact" },
       { slug: "products", key: "products" },
       { slug: "developers", key: "developerServices" },
-      {
-        slug: "developers-knowledge-base",
-        key: "knowledgeBase",
-        kind: "knowledgeBase",
-      },
       { slug: "developers-open-source", key: "openSource", kind: "openSource" },
       {
         slug: "custom-solutions",
@@ -754,10 +748,7 @@ async function main() {
                 highlights.length > 0 ? highlights : [{ title, description }],
             },
           ];
-        } else if (
-          item.kind === "knowledgeBase" ||
-          item.kind === "openSource"
-        ) {
+        } else if (item.kind === "openSource") {
           blocks = buildFeaturesBlocksFromCategories(meta?.categories ?? []);
         }
 

@@ -1,4 +1,5 @@
 {
+  "newTabLabel": "Open in new tab",
   "header": {
     "menu": {
       "home": "Home",
@@ -8,7 +9,7 @@
       "caseStudies": "Case Studies",
       "about": "About Us",
       "submenu": {
-        "knowledgeBase": "Knowledge Base",
+        "documentation": "Documentation",
         "openSource": "Open Source Projects",
         "casePracticalTeaching": "Practical Teaching",
         "caseSciTechInnovation": "Sci-Tech Innovation",
@@ -70,8 +71,8 @@
             "path": "/developers"
           },
           {
-            "label": "Knowledge Base",
-            "path": "/developers/knowledge-base"
+            "label": "Documentation",
+            "path": "https://developer.unitc.cn"
           },
           {
             "label": "Open Source Projects",

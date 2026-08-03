@@ -1,4 +1,5 @@
 {
+  "newTabLabel": "在新标签页打开",
   "header": {
     "menu": {
       "home": "首页",
@@ -8,7 +9,7 @@
       "caseStudies": "服务案例",
       "about": "关于我们",
       "submenu": {
-        "knowledgeBase": "知识库",
+        "documentation": "文档中心",
         "openSource": "开源项目",
         "casePracticalTeaching": "实训教学案例",
         "caseSciTechInnovation": "科技创新案例",
@@ -70,8 +71,8 @@
             "path": "/developers"
           },
           {
-            "label": "技术文档",
-            "path": "/developers/knowledge-base"
+            "label": "文档中心",
+            "path": "https://developer.unitc.cn"
           },
           {
             "label": "开源项目",

@@ -7,7 +7,6 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useTranslations, useLocale } from 'next-intl';
 import ThemeToggler from "./ThemeToggler";
 import LocaleSwitcher from "./LocaleSwitcher";
-import buildMenu from "./menuData";
 import type { Menu } from "@/types/menu";
 
 type HeaderProps = {
@@ -47,6 +46,10 @@ function prefixLocaleHref(currentLocale: string, href: string): string {
   return `/${currentLocale}/${href}`;
 }
 
+function isExternalUrl(href: string): boolean {
+  return href.startsWith("http://") || href.startsWith("https://");
+}
+
 function buildMenuFromNavigation(currentLocale: string, navigation: any): Menu[] {
   const items = Array.isArray(navigation?.items) ? navigation.items : [];
   return items
@@ -65,7 +68,7 @@ function buildMenuFromNavigation(currentLocale: string, navigation: any): Menu[]
             id: (index + 1) * 100 + childIndex + 1,
             title: childTitle,
             path: prefixLocaleHref(currentLocale, childHref),
-            newTab: false,
+            newTab: isExternalUrl(childHref),
           } satisfies Menu;
         })
         .filter(Boolean) as Menu[];
@@ -76,7 +79,7 @@ function buildMenuFromNavigation(currentLocale: string, navigation: any): Menu[]
         id: index + 1,
         title,
         path: submenu.length > 0 ? undefined : path,
-        newTab: false,
+        newTab: isExternalUrl(href),
         submenu: submenu.length > 0 ? submenu : undefined,
       } satisfies Menu;
     })
@@ -192,16 +195,32 @@ const Header = ({ locale, navigation, siteSettings }: HeaderProps) => {
                   {menuData.map((menuItem, index) => (
                     <li key={menuItem.id} className="group relative">
                       {menuItem.path ? (
-                        <Link
-                          href={menuItem.path}
-                          className={`flex py-2 text-base lg:mr-0 lg:inline-flex lg:px-0 lg:py-6 whitespace-nowrap ${
-                            pathname === menuItem.path
-                              ? "text-primary dark:text-white"
-                              : "text-dark hover:text-primary dark:text-white/70 dark:hover:text-white"
-                          }`}
-                        >
-                          {menuItem.title}
-                        </Link>
+                        menuItem.newTab ? (
+                          <a
+                            href={menuItem.path}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`flex py-2 text-base lg:mr-0 lg:inline-flex lg:px-0 lg:py-6 whitespace-nowrap ${
+                              pathname === menuItem.path
+                                ? "text-primary dark:text-white"
+                                : "text-dark hover:text-primary dark:text-white/70 dark:hover:text-white"
+                            }`}
+                          >
+                            {menuItem.title}
+                            <span className="sr-only">{t("newTabLabel")}</span>
+                          </a>
+                        ) : (
+                          <Link
+                            href={menuItem.path}
+                            className={`flex py-2 text-base lg:mr-0 lg:inline-flex lg:px-0 lg:py-6 whitespace-nowrap ${
+                              pathname === menuItem.path
+                                ? "text-primary dark:text-white"
+                                : "text-dark hover:text-primary dark:text-white/70 dark:hover:text-white"
+                            }`}
+                          >
+                            {menuItem.title}
+                          </Link>
+                        )
                       ) : (
                         <>
                           <p
@@ -229,15 +248,28 @@ const Header = ({ locale, navigation, siteSettings }: HeaderProps) => {
                               openIndex === index ? "block" : "hidden"
                             }`}
                           >
-                            {menuItem.submenu?.map((submenuItem) => (
-                              <Link
-                                href={submenuItem.path}
-                                key={submenuItem.id}
-                                className="text-dark hover:text-primary block rounded-sm py-2.5 text-sm lg:px-3 dark:text-white/70 dark:hover:text-white"
-                              >
-                                {submenuItem.title}
-                              </Link>
-                            ))}
+                            {menuItem.submenu?.map((submenuItem) =>
+                              submenuItem.newTab ? (
+                                <a
+                                  href={submenuItem.path}
+                                  key={submenuItem.id}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-dark hover:text-primary block rounded-sm py-2.5 text-sm lg:px-3 dark:text-white/70 dark:hover:text-white"
+                                >
+                                  {submenuItem.title}
+                                  <span className="sr-only">{t("newTabLabel")}</span>
+                                </a>
+                              ) : (
+                                <Link
+                                  href={submenuItem.path}
+                                  key={submenuItem.id}
+                                  className="text-dark hover:text-primary block rounded-sm py-2.5 text-sm lg:px-3 dark:text-white/70 dark:hover:text-white"
+                                >
+                                  {submenuItem.title}
+                                </Link>
+                              ),
+                            )}
                           </div>
                         </>
                       )}

@@ -17,8 +17,6 @@ function pageSlugToPath(locale: Locale, slug: string): string {
   switch (slug) {
     case "home":
       return `/${locale}`;
-    case "developers-knowledge-base":
-      return `/${locale}/developers/knowledge-base`;
     case "developers-open-source":
       return `/${locale}/developers/open-source`;
     case "case-studies-practical-teaching":

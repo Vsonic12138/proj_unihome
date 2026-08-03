@@ -1,5 +1,11 @@
 {
   "products": {
+    "documentationCenter": {
+      "title": "文档中心",
+      "description": "获取更多关于该产品的技术文档、使用教程及常见问题解答。",
+      "cta": "前往查看",
+      "newTabLabel": "前往查看（在新标签页打开）"
+    },
     "catalog": {
       "coreTitle": "7款核心产品",
       "coreDescription": "从入门到进阶，覆盖K12到高校及科研场景。",

@@ -46,6 +46,10 @@ function prefixLocaleHref(currentLocale: string, href: string): string {
   return `/${currentLocale}/${href}`;
 }
 
+function isExternalUrl(href: string): boolean {
+  return href.startsWith("http://") || href.startsWith("https://");
+}
+
 const Footer = ({ locale, footerData, siteSettings }: FooterProps) => {
   const t = useTranslations();
   const currentLocale = useLocale();
@@ -287,11 +291,12 @@ const Footer = ({ locale, footerData, siteSettings }: FooterProps) => {
                   const aria = `${socialLabel}：${item.label}`;
                   if (item.type === "link") {
                     const href = prefixLocaleHref(currentLocale, item.href);
+                    const linkAria = `${aria}，${t("newTabLabel")}`;
                     return (
                       <a
                         key={item.key}
                         href={href}
-                        aria-label={aria}
+                        aria-label={linkAria}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-body-color transition hover:text-primary dark:text-body-color-dark dark:hover:text-primary"
@@ -347,12 +352,24 @@ const Footer = ({ locale, footerData, siteSettings }: FooterProps) => {
                   <ul className="space-y-3">
                     {column.items.map((item) => (
                       <li key={`${column.title}-${item.label}`}>
-                        <Link
-                          href={prefixLocaleHref(currentLocale, item.path)}
-                          className="text-base text-body-color transition hover:text-primary dark:text-body-color-dark dark:hover:text-primary"
-                        >
-                          {item.label}
-                        </Link>
+                        {isExternalUrl(item.path) ? (
+                          <a
+                            href={item.path}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-base text-body-color transition hover:text-primary dark:text-body-color-dark dark:hover:text-primary"
+                          >
+                            {item.label}
+                            <span className="sr-only">{t("newTabLabel")}</span>
+                          </a>
+                        ) : (
+                          <Link
+                            href={prefixLocaleHref(currentLocale, item.path)}
+                            className="text-base text-body-color transition hover:text-primary dark:text-body-color-dark dark:hover:text-primary"
+                          >
+                            {item.label}
+                          </Link>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -449,6 +466,7 @@ const Footer = ({ locale, footerData, siteSettings }: FooterProps) => {
                     className="hover:text-primary transition"
                   >
                     {siteSettings.icpNumber}
+                    <span className="sr-only">{t("newTabLabel")}</span>
                   </a>
                 )}
                 {siteSettings?.psbNumber && (
@@ -469,6 +487,7 @@ const Footer = ({ locale, footerData, siteSettings }: FooterProps) => {
                       />
                     )}
                     {siteSettings.psbNumber}
+                    <span className="sr-only">{t("newTabLabel")}</span>
                   </a>
                 )}
               </div>

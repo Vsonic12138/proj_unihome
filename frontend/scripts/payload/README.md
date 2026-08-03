@@ -24,7 +24,6 @@
 - `npm run cms:seed:base`
 - `npm run cms:seed:images`
 - `npm run cms:seed:cases`
-- `npm run cms:seed:knowledge-base`
 - `npm run cms:publish:all`
 - `npm run cms:publish:pages`
 - `npm run cms:publish:products`
@@ -40,6 +39,7 @@
 - `npm run cms:data:migrate:footer:contact-items`
 - `npm run cms:data:migrate:footer:contact-info`
 - `npm run cms:data:migrate:cookie-privacy-link:localized`
+- `npm run cms:data:migrate:documentation-center`
 - `npm run cms:schema:create -- <name>`
 - `npm run cms:schema:migrate`
 - `npm run cms:schema:status`

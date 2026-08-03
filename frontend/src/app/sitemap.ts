@@ -67,20 +67,34 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       limit: 1000,
     });
 
-    // Skip pages already manually tracked with optimized priorities
-    const skippedSlugs = ["home", "about", "contact", "custom-solutions"];
+    // Custom CMS page slugs -> real route suffix. Only slugs listed here map
+    // to an actual route; any other slug (including the retired
+    // "developers-knowledge-base" page) is skipped instead of emitting a wrong
+    // `/{locale}/{slug}` URL.
+    const pageSlugToPath: Record<string, string> = {
+      error: "/error",
+      products: "/products",
+      developers: "/developers",
+      "case-studies": "/case-studies",
+      "developers-open-source": "/developers/open-source",
+      "case-studies-practical-teaching": "/case-studies/practical-teaching",
+      "case-studies-sci-tech-innovation": "/case-studies/sci-tech-innovation",
+      "case-studies-innovation-competition": "/case-studies/innovation-competition",
+      "case-studies-training-base": "/case-studies/training-base",
+    };
 
     pages.docs.forEach((page) => {
-      if (page.slug && !skippedSlugs.includes(page.slug)) {
-        for (const locale of locales) {
-          routes.push({
-            url: `${serverUrl}/${locale}/${page.slug}`,
-            lastModified: new Date(page.updatedAt),
-            changeFrequency: "monthly",
-            priority: 0.7,
-            alternates: buildSitemapAlternates({ pathSuffix: `/${page.slug}`, serverUrl }),
-          });
-        }
+      if (!page.slug) return;
+      const pathSuffix = pageSlugToPath[page.slug];
+      if (!pathSuffix) return;
+      for (const locale of locales) {
+        routes.push({
+          url: `${serverUrl}/${locale}${pathSuffix}`,
+          lastModified: new Date(page.updatedAt),
+          changeFrequency: "monthly",
+          priority: 0.7,
+          alternates: buildSitemapAlternates({ pathSuffix, serverUrl }),
+        });
       }
     });
 

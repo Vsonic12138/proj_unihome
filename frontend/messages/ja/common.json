@@ -1,4 +1,5 @@
 {
+  "newTabLabel": "新しいタブで開く",
   "header": {
     "menu": {
       "home": "ホーム",
@@ -8,7 +9,7 @@
       "caseStudies": "導入事例",
       "about": "会社概要",
       "submenu": {
-        "knowledgeBase": "ナレッジベース",
+        "documentation": "ドキュメントセンター",
         "openSource": "オープンソース",
         "casePracticalTeaching": "実践教育事例",
         "caseSciTechInnovation": "科学技術革新事例",
@@ -70,8 +71,8 @@
             "path": "/developers"
           },
           {
-            "label": "技術ドキュメント",
-            "path": "/developers/knowledge-base"
+            "label": "ドキュメントセンター",
+            "path": "https://developer.unitc.cn"
           },
           {
             "label": "オープンソース",

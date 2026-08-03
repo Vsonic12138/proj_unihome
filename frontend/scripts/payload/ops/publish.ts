@@ -5,6 +5,10 @@ import config from "../../../payload.config";
 
 type CollectionSlug = "pages" | "products" | "caseStudies" | "news";
 
+const RETIRED_PAGE_SLUGS: Record<string, true> = {
+  "developers-knowledge-base": true,
+};
+
 function getCollectionsFromArgs(): CollectionSlug[] {
   const raw = process.argv.slice(2);
   if (raw.length === 0 || raw.includes("all")) {
@@ -39,15 +43,20 @@ async function publishCollection(payload: any, collection: CollectionSlug) {
   let published = 0;
   let failed = 0;
 
-  for (const doc of res.docs as any[]) {
-    const id = doc?.id;
-    const slug = doc?.slug ? String(doc.slug) : undefined;
+  for (const doc of res.docs) {
+    const id = doc.id;
+    const slug = "slug" in doc && typeof doc.slug === "string" ? doc.slug : undefined;
+    if (collection === "pages" && slug && RETIRED_PAGE_SLUGS[slug]) {
+      // eslint-disable-next-line no-console
+      console.log(`[publish] ${collection}: skip retired draft slug=${slug}`);
+      continue;
+    }
     try {
       await payload.update({
         collection,
         id,
-        data: {},
-        draft: false, // publish
+        data: { _status: "published" },
+        draft: false,
         overrideAccess: true,
       });
       published++;

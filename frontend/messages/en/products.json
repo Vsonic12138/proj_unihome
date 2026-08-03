@@ -1,5 +1,11 @@
 {
   "products": {
+    "documentationCenter": {
+      "title": "Documentation",
+      "description": "Get more technical documentation, tutorials, and FAQs about this product.",
+      "cta": "View Details",
+      "newTabLabel": "View Details (opens in a new tab)"
+    },
     "catalog": {
       "coreTitle": "7 Core Products",
       "coreDescription": "From entry-level to advanced, covering K12 through universities and research.",
