@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   buildNewsDetailPath,
+  buildNewsListPath,
   buildPublishedNewsWhere,
   clampNewsShowcaseLimit,
   formatNewsDate,
@@ -10,7 +11,12 @@ import {
   getNewsCategoryTranslationKey,
   isNewsCategory,
   isValidNewsSlug,
+  NEWS_LIST_MAX_PAGE,
+  NEWS_LIST_PATH_SUFFIX,
+  NEWS_LIST_PAGE_SIZE,
   normalizeNewsListItem,
+  parseNewsCategoryParam,
+  parseNewsPageParam,
   upsertNewsShowcaseBlock,
 } from "../news";
 
@@ -29,6 +35,45 @@ test("isValidNewsSlug accepts URL-safe slugs only", () => {
   assert.equal(isValidNewsSlug("Product Launch"), false);
   assert.equal(isValidNewsSlug("launch/2026"), false);
   assert.equal(isValidNewsSlug("launch?draft=true"), false);
+});
+
+test("parseNewsPageParam falls back to the first page for invalid input", () => {
+  assert.equal(parseNewsPageParam(undefined), 1);
+  assert.equal(parseNewsPageParam(""), 1);
+  assert.equal(parseNewsPageParam("abc"), 1);
+  assert.equal(parseNewsPageParam("0"), 1);
+  assert.equal(parseNewsPageParam("-3"), 1);
+  assert.equal(parseNewsPageParam("2"), 2);
+  assert.equal(parseNewsPageParam("2.8"), 2);
+  assert.equal(parseNewsPageParam(["3", "5"]), 3);
+  assert.equal(parseNewsPageParam([]), 1);
+  assert.equal(parseNewsPageParam("1e20"), NEWS_LIST_MAX_PAGE + 1);
+});
+
+test("parseNewsCategoryParam keeps known categories and rejects the rest", () => {
+  assert.equal(parseNewsCategoryParam("company"), "company");
+  assert.equal(parseNewsCategoryParam("media"), "media");
+  assert.equal(parseNewsCategoryParam(["industry", "media"]), "industry");
+  assert.equal(parseNewsCategoryParam("other"), null);
+  assert.equal(parseNewsCategoryParam(undefined), null);
+  assert.equal(parseNewsCategoryParam(""), null);
+});
+
+test("buildNewsListPath prefixes the locale and omits default params", () => {
+  assert.equal(NEWS_LIST_PATH_SUFFIX, "/news");
+  assert.equal(NEWS_LIST_PAGE_SIZE, 9);
+  assert.equal(buildNewsListPath("x"), "/zh/news");
+  assert.equal(buildNewsListPath("en", { page: 1 }), "/en/news");
+  assert.equal(buildNewsListPath("ja", { category: null }), "/ja/news");
+  assert.equal(
+    buildNewsListPath("en", { page: 2, category: "media" }),
+    "/en/news?category=media&page=2",
+  );
+  assert.equal(
+    buildNewsListPath("zh", { category: "company" }),
+    "/zh/news?category=company",
+  );
+  assert.equal(buildNewsListPath("en", { page: 3 }), "/en/news?page=3");
 });
 
 test("clampNewsShowcaseLimit uses the configured 1-6 range", () => {

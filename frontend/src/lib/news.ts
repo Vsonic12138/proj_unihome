@@ -13,6 +13,10 @@ export type NewsListItem = {
   } | null;
 };
 
+export const NEWS_LIST_PAGE_SIZE = 9;
+export const NEWS_LIST_PATH_SUFFIX = "/news";
+export const NEWS_LIST_MAX_PAGE = 1000;
+
 export type NewsCategoryTranslationKey =
   | "category.company"
   | "category.industry"
@@ -79,6 +83,41 @@ export function getNewsPathSuffix(slug: string): string {
 export function buildNewsDetailPath(locale: string, slug: string): string {
   const resolvedLocale = locale === "en" || locale === "ja" ? locale : "zh";
   return `/${resolvedLocale}${getNewsPathSuffix(slug)}`;
+}
+
+export function parseNewsPageParam(value: unknown): number {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const parsed =
+    typeof raw === "number"
+      ? raw
+      : typeof raw === "string"
+        ? Number(raw.trim())
+        : Number.NaN;
+
+  if (!Number.isFinite(parsed) || parsed < 1) return 1;
+  // Out-of-range pages resolve to a 404 instead of an oversized DB offset.
+  return Math.min(Math.floor(parsed), NEWS_LIST_MAX_PAGE + 1);
+}
+
+export function parseNewsCategoryParam(value: unknown): NewsCategory | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return isNewsCategory(raw) ? raw : null;
+}
+
+export function buildNewsListPath(
+  locale: string,
+  options?: { page?: number; category?: NewsCategory | null },
+): string {
+  const resolvedLocale = locale === "en" || locale === "ja" ? locale : "zh";
+  const category = options?.category ?? null;
+  const page = options?.page ?? 1;
+  const params = new URLSearchParams();
+
+  if (category) params.set("category", category);
+  if (page !== 1) params.set("page", String(page));
+
+  const query = params.toString();
+  return `/${resolvedLocale}${NEWS_LIST_PATH_SUFFIX}${query ? `?${query}` : ""}`;
 }
 
 export function clampNewsShowcaseLimit(value: unknown): number {

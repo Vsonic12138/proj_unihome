@@ -17,7 +17,7 @@ import {
   toPayloadLocale,
   type ProductsCatalog,
 } from "@/lib/payload";
-import { clampNewsShowcaseLimit } from "@/lib/news";
+import { buildNewsListPath, clampNewsShowcaseLimit } from "@/lib/news";
 import { countCatalogProducts, formatProductCountCopy } from "@/lib/productCopy";
 import Image from "next/image";
 import { draftMode } from "next/headers";
@@ -129,6 +129,10 @@ const BlockRenderer = async ({
                 industry: newsMessages("category.industry"),
                 media: newsMessages("category.media"),
               },
+            }}
+            viewAll={{
+              href: buildNewsListPath(locale),
+              label: newsMessages("showcase.viewAll"),
             }}
           />
         );

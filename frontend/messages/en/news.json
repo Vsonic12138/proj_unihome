@@ -3,7 +3,8 @@
     "showcase": {
       "title": "Latest News",
       "description": "Follow UniHome product updates, industry perspectives, and media coverage.",
-      "readMore": "Read more"
+      "readMore": "Read more",
+      "viewAll": "View all news"
     },
     "category": {
       "company": "Company News",
@@ -16,6 +17,17 @@
       "news": "News",
       "breadcrumbLabel": "Breadcrumb",
       "coverAlt": "Cover image for {title}"
+    },
+    "list": {
+      "title": "News",
+      "description": "Follow UniHome product updates, industry perspectives, and media coverage.",
+      "all": "All",
+      "filterLabel": "News categories",
+      "empty": "No news yet. Please check back soon.",
+      "paginationLabel": "Pagination",
+      "prev": "Previous",
+      "next": "Next",
+      "pageStatus": "Page {page} of {total}"
     }
   }
 }

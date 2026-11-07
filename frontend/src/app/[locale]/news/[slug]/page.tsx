@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 
 import RichText from "@/components/payload/RichText";
 import {
+  buildNewsListPath,
   formatNewsDate,
   getNewsPathSuffix,
   getNewsCategoryTranslationKey,
@@ -104,7 +105,12 @@ export default async function NewsDetailPage({ params }: NewsPageProps) {
                 {t("detail.home")}
               </Link>
               <span aria-hidden="true">/</span>
-              <span>{t("detail.news")}</span>
+              <Link
+                href={buildNewsListPath(locale)}
+                className="transition hover:text-primary"
+              >
+                {t("detail.news")}
+              </Link>
             </nav>
 
             <div className="mb-5 flex flex-wrap items-center gap-3 text-sm">

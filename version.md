@@ -70,6 +70,26 @@ npm run version:patch   # fix / docs / ui / chore / test 类变更
 
 ---
 
+V1.39.0 feat(news): 新增新闻列表页与首页「查看全部动态」入口
+
+类型: feat
+
+范围: news / i18n / sitemap
+
+说明:
+首页「最新动态」区块最多只展示 6 篇，旧文章没有访问入口。新增 `/{locale}/news` 分页列表页，并在首页区块底部加入「查看全部动态」按钮，为后续接入公众号文章做准备。
+
+实现细节:
+- 列表页每页 9 篇，按发布日期倒序，支持 `?category=` 分类筛选与 `?page=` 分页；页码超出范围或大于 1000 返回 404。
+- 抽出 `NewsCard` 供首页区块和列表页共用，首页卡片渲染保持不变；新闻详情页面包屑的「新闻」改为链接到列表页。
+- sitemap 增加三语 `/news`；三语 `news.json` 补齐列表页文案。
+- 不修改 Payload schema，不写入 CMS 数据，列表页无需 CMS 页面记录。
+
+发布顺序:
+- 仅需常规应用更新 `deploy:aliyun:update`，无需 CMS 补丁。
+
+---
+
 V1.38.2 fix(i18n): 清理失效入口并统一产品与 SEO 文案
 
 类型: fix

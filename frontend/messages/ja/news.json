@@ -3,7 +3,8 @@
     "showcase": {
       "title": "最新ニュース",
       "description": "UniHomeの製品情報、業界動向、メディア掲載情報をお届けします。",
-      "readMore": "詳細を見る"
+      "readMore": "詳細を見る",
+      "viewAll": "すべてのニュースを見る"
     },
     "category": {
       "company": "企業ニュース",
@@ -16,6 +17,17 @@
       "news": "ニュース",
       "breadcrumbLabel": "パンくずリスト",
       "coverAlt": "{title}のカバー画像"
+    },
+    "list": {
+      "title": "ニュース",
+      "description": "UniHomeの製品情報、業界動向、メディア掲載情報をお届けします。",
+      "all": "すべて",
+      "filterLabel": "ニュースカテゴリ",
+      "empty": "現在ニュースはありません。",
+      "paginationLabel": "ページネーション",
+      "prev": "前へ",
+      "next": "次へ",
+      "pageStatus": "{page} / {total} ページ"
     }
   }
 }

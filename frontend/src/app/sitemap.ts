@@ -44,6 +44,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     routes.push({
+      url: `${serverUrl}/${locale}/news`,
+      changeFrequency: "weekly",
+      priority: 0.8,
+      alternates: buildSitemapAlternates({ pathSuffix: "/news", serverUrl }),
+    });
+
+    routes.push({
       url: `${serverUrl}/${locale}/contact`,
       changeFrequency: "yearly",
       priority: 0.5,

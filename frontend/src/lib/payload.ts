@@ -4,7 +4,9 @@ import type { Payload } from "payload";
 import net from "node:net";
 import {
   buildPublishedNewsWhere,
+  NEWS_LIST_PAGE_SIZE,
   normalizeNewsListItem,
+  type NewsCategory,
   type NewsListItem,
 } from "./news";
 
@@ -320,6 +322,50 @@ export async function tryGetLatestNews(args: {
   return (res.docs ?? [])
     .map((doc) => normalizeNewsListItem(doc))
     .filter((doc): doc is NewsListItem => Boolean(doc));
+}
+
+export async function tryGetNewsPage(args: {
+  payload: Payload;
+  locale: PayloadLocale;
+  page: number;
+  limit?: number;
+  category?: NewsCategory | null;
+}): Promise<{
+  items: NewsListItem[];
+  page: number;
+  totalPages: number;
+  totalDocs: number;
+}> {
+  const {
+    payload,
+    locale,
+    page,
+    limit = NEWS_LIST_PAGE_SIZE,
+    category = null,
+  } = args;
+  const res = await payload.find({
+    collection: "news",
+    where: buildPublishedNewsWhere(
+      category ? { category: { equals: category } } : undefined,
+    ),
+    sort: "-publishDate",
+    page,
+    limit,
+    depth: 2,
+    locale,
+    overrideAccess: true,
+  });
+
+  const items = (res.docs ?? [])
+    .map((doc) => normalizeNewsListItem(doc))
+    .filter((doc): doc is NewsListItem => Boolean(doc));
+
+  return {
+    items,
+    page: res.page ?? page,
+    totalPages: Math.max(1, res.totalPages ?? 1),
+    totalDocs: res.totalDocs ?? items.length,
+  };
 }
 
 export async function tryGetProductSlugs(args: {

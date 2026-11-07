@@ -3,7 +3,8 @@
     "showcase": {
       "title": "最新动态",
       "description": "了解有你同创的产品进展、行业观察与媒体报道。",
-      "readMore": "阅读详情"
+      "readMore": "阅读详情",
+      "viewAll": "查看全部动态"
     },
     "category": {
       "company": "公司动态",
@@ -16,6 +17,17 @@
       "news": "新闻",
       "breadcrumbLabel": "面包屑导航",
       "coverAlt": "{title}封面图"
+    },
+    "list": {
+      "title": "新闻动态",
+      "description": "了解有你同创的产品进展、行业观察与媒体报道。",
+      "all": "全部",
+      "filterLabel": "新闻分类",
+      "empty": "暂无相关动态，敬请期待。",
+      "paginationLabel": "分页",
+      "prev": "上一页",
+      "next": "下一页",
+      "pageStatus": "第 {page} / {total} 页"
     }
   }
 }

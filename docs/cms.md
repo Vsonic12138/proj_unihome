@@ -8,6 +8,8 @@ Payload CMS 属于 `frontend/` 应用；Payload Admin 位于 `/admin`，API 位�
 
 主要 globals：`siteSettings`、`navigation`、`footer`。
 
+已发布的 `news` 在三处展示：首页 `newsShowcase` 区块（按发布日期取最新 1–6 篇，底部带「查看全部动态」入口）、`/{locale}/news` 列表页（每页 9 篇，支持 `?category=company|industry|media` 与 `?page=N`，超出范围返回 404）和 `/{locale}/news/{slug}` 详情页。列表页无需 CMS 页面记录，在后台发布新闻后即可出现。
+
 ## 常用命令
 
 ```bash
