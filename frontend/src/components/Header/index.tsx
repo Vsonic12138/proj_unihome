@@ -8,6 +8,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import ThemeToggler from "./ThemeToggler";
 import LocaleSwitcher from "./LocaleSwitcher";
 import type { Menu } from "@/types/menu";
+import { isHiddenPublicRoute } from "@/lib/publicRoutes";
 
 type HeaderProps = {
   locale: string;
@@ -63,7 +64,7 @@ function buildMenuFromNavigation(currentLocale: string, navigation: any): Menu[]
         .map((child: any, childIndex: number) => {
           const childHref = String(child?.href ?? "");
           const childTitle = String(child?.label ?? "");
-          if (!childHref || !childTitle) return null;
+          if (!childHref || !childTitle || isHiddenPublicRoute(childHref)) return null;
           return {
             id: (index + 1) * 100 + childIndex + 1,
             title: childTitle,
@@ -73,7 +74,11 @@ function buildMenuFromNavigation(currentLocale: string, navigation: any): Menu[]
         })
         .filter(Boolean) as Menu[];
 
-      if (!title) return null;
+      if (
+        !title ||
+        (submenu.length === 0 &&
+          (isHiddenPublicRoute(href) || (children.length > 0 && !href)))
+      ) return null;
 
       return {
         id: index + 1,

@@ -7,7 +7,7 @@
       "newTabLabel": "View Details (opens in a new tab)"
     },
     "catalog": {
-      "coreTitle": "7 Core Products",
+      "coreTitle": "{count} Core Products",
       "coreDescription": "From entry-level to advanced, covering K12 through universities and research.",
       "viewDetailsCta": "View details",
       "series": [
@@ -52,13 +52,6 @@
               "brief": "Sub-13 cm portable ROS robot for 60×60 cm desktop SLAM; five-step engineering workflow with Catographer/Hector/Gmapping."
             },
             {
-              "slug": "rai-q2",
-              "name": "Embodied Vision Perception & Decision Training Platform RAI-Q2",
-              "model": "RAI-Q2",
-              "image": "/images/products/rai-q2/hero.png",
-              "brief": "Depth camera + precision rotary/lift stages; supports OpenCV/YOLO/VLM. For vision and ML courses."
-            },
-            {
               "slug": "rai-m4",
               "name": "Embodied Composite Robot System Design Training Platform RAI-M4",
               "model": "RAI-M4",
@@ -81,15 +74,15 @@
       "items": [
         {
           "q": "Q1: Which education stages do these products cover, and which core products are recommended for each?",
-          "a": "A: The portfolio covers K12, secondary and higher vocational programs, undergraduate, and postgraduate/research. Recommended options by stage:\n\nK12, vocational Year 1, freshmen: Ubot MR20 (0.98 万元). Zero‑programming entry (block‑based), low assembly difficulty for generalized robotics practice; supports 5 chassis + 3 arms to meet entry‑level learning needs.\n\nUndergraduate (foundation courses): GX‑MAT‑09S (3.88 万元). Supports core courses such as Mechanics, Sensor Principles, and ROS fundamentals; builds 11 chassis + 7 arms and covers both lab experiments and competition training.\n\nUndergraduate (advanced), Postgraduate/Research: RAI‑P4 (3.4 万元). Integrates LLMs and robotics for task planning, voice/vision fusion, and intelligent system research."
+          "a": "A: The portfolio covers K12, secondary and higher vocational programs, undergraduate, and postgraduate/research. Recommended options by stage:\n\nK12, vocational Year 1, and first-year undergraduates: Ubot MR40 (40-in-1) supports graphical programming, C++, and Python. Learners can build 40 typical robot configurations from scratch for introductory robotics, project-based learning, and competition preparation.\n\nUndergraduate (foundation courses): GX‑MAT‑09S. Supports core courses such as Mechanics, Sensor Principles, and ROS fundamentals; builds 11 chassis + 7 arms and covers both lab experiments and competition training.\n\nUndergraduate (advanced), Postgraduate/Research: RAI‑P4. Integrates LLMs and robotics for task planning, voice/vision fusion, and intelligent system research."
         },
         {
           "q": "Q2: For university courses in ROS and mobile robot navigation, which products are most suitable and why?",
-          "a": "A: UNI‑WR2 (0.45 万元) and GX‑MAT‑09S (3.88 万元) are the best fits.\n\nUNI‑WR2:\n• Flexible deployment: ultra‑portable (<13cm, <550g); SLAM navigation on a 60×60cm desktop—no large lab required.\n• Teaching depth: engineering ROS workflow broken into 5 steps (principles → demo → framework breakdown → package config → full-parameter tuning), with Cartographer/Hector/Gmapping navigation—progressive experiments for full-process mastery.\n• Cost-effective: only 0.45 万元, ideal for bulk purchase and group labs.\n\nGX‑MAT‑09S:\n• Comprehensive: adds ROS course support; builds 11 chassis + 7 arms; with LiDAR (0.12–8m), supports mobile navigation and localization practice.\n• Compute: RDK X5 (10TOPS) with Ubuntu+ROS enables complex algorithms (e.g., SLAM mapping, obstacle avoidance) for advanced courses."
+          "a": "A: UNI‑WR2 and GX‑MAT‑09S are the best fits.\n\nUNI‑WR2:\n• Flexible deployment: ultra‑portable (<13cm, <550g); SLAM navigation on a 60×60cm desktop—no large lab required.\n• Teaching depth: engineering ROS workflow broken into 5 steps (principles → demo → framework breakdown → package config → full-parameter tuning), with Cartographer/Hector/Gmapping navigation—progressive experiments for full-process mastery.\n• Cost-effective: ideal for bulk purchase and group labs.\n\nGX‑MAT‑09S:\n• Comprehensive: adds ROS course support; builds 11 chassis + 7 arms; with LiDAR (0.12–8m), supports mobile navigation and localization practice.\n• Compute: RDK X5 (10TOPS) with Ubuntu+ROS enables complex algorithms (e.g., SLAM mapping, obstacle avoidance) for advanced courses."
         },
         {
           "q": "Q3: Which products support LLM integration and what can they do?",
-          "a": "A: Three products support LLM‑based applications:\n\nRAI‑P4 (3.4 万元): integrates Qwen, DeepSeek, and Volcano Engine. Enables ASR (Qwen), LLM (DeepSeek), TTS (Volcano), and function‑call workflows (e.g., voice calculator, music playback, gimbal/arm task planning), integrated with YOLO/face tracking and arm control.\n\nRAI‑M4 (2.4 万元): connects DeepSeek (LLM) and Qwen (ASR + multimodal). Converts natural‑language commands into robot tasks (move chassis/grasp with arm); multimodal object detection (Qwen) with a mecanum chassis + 4‑axis arm for generalized manipulation.\n\nRAI‑Q2 (3.2 万元): leverages Qwen VLM for multimodal vision. Supports tasks like fruit detection/labeling and unknown‑object recognition; with a depth camera + precision turntable, enables precise tuning/validation for vision and LLM deployment courses."
+          "a": "A: Two products support LLM‑based applications:\n\nRAI‑P4: integrates Qwen, DeepSeek, and Volcano Engine. Enables ASR (Qwen), LLM (DeepSeek), TTS (Volcano), and function‑call workflows (e.g., voice calculator, music playback, gimbal/arm task planning), integrated with YOLO/face tracking and arm control.\n\nRAI‑M4: connects DeepSeek (LLM) and Qwen (ASR + multimodal). Converts natural‑language commands into robot tasks (move chassis/grasp with arm); multimodal object detection (Qwen) with a mecanum chassis + 5-axis arm for generalized manipulation."
         }
       ]
     },
@@ -126,7 +119,7 @@
         "features": [
           {
             "title": "Programming Methods",
-            "content": "Using MR20 requires no prior programming experience. We use block-based programming where students simply drag and drop to complete robot programming. For learners with programming background who want more complex and professional coding, we also support C++ and Python code programming."
+            "content": "Using MR40 requires no prior programming experience. We use block-based programming where students simply drag and drop to complete robot programming. For learners with programming background who want more complex and professional coding, we also support C++ and Python code programming."
           },
           {
             "title": "Assembly Method",
@@ -281,7 +274,7 @@
           ]
         },
         "sensorConfig": {
-          "description": "Integrates posture detection sensor, 4-channel line-tracking sensor, 2× ultrasonic sensors, voice recognition sensor, speaker module, and PS controller for remote control. Enables automatic obstacle avoidance, maze navigation, autonomous reverse parking, autonomous line following, voice dialogue and voice command control, and controller-based remote control. Students can also use MR20 for interesting project development, such as assisting scientists on the moon!",
+          "description": "Integrates posture detection sensor, 4-channel line-tracking sensor, 2× ultrasonic sensors, voice recognition sensor, speaker module, and PS controller for remote control. Enables automatic obstacle avoidance, maze navigation, autonomous reverse parking, autonomous line following, voice dialogue and voice command control, and controller-based remote control. Students can also use MR40 for interesting project development, such as assisting scientists on the moon!",
           "list": [
             "6-axis gyroscope sensor",
             "4-line path tracking sensor",
@@ -296,8 +289,8 @@
           "images": [
             {
               "src": "/images/products/ubot-mr20/controller/controller-overview.png",
-              "alt": "MR20 controller stack with rich IO ports",
-              "caption": "MR20 controller showing DC motor, servo, and sensor expansion ports"
+              "alt": "MR40 controller stack with rich IO ports",
+              "caption": "MR40 controller showing DC motor, servo, and sensor expansion ports"
             }
           ]
         },
@@ -307,7 +300,7 @@
           "images": [
             {
               "src": "/images/products/ubot-mr20/software/openblock-interface-1.jpg",
-              "alt": "OpenBlock programming workspace for MR20",
+              "alt": "OpenBlock programming workspace for MR40",
               "caption": "OpenBlock workspace for drag-and-drop robotics logic"
             },
             {

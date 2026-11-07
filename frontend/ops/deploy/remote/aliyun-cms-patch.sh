@@ -5,17 +5,19 @@ set -euo pipefail
 HOST="unibot_aliyun"
 SERVER_DIR="/opt/proj_unihome"
 APPLY="false"
+APPLY_COMMAND="apply"
 BUNDLE_NAME="proj-unihome-cms-patch-bundle.tar.gz"
 PKG_DIR="proj-unihome-cms-patch-bundle"
 
 usage() {
   cat <<'EOF'
 Usage:
-  bash ops/deploy/remote/aliyun-cms-patch.sh [--host <ssh-host>] [--server-dir <dir>] [--apply]
+  bash ops/deploy/remote/aliyun-cms-patch.sh [--host <ssh-host>] [--server-dir <dir>] [--apply | --apply-product-copy]
 
 Notes:
   - Without --apply, this script builds and uploads the CMS patch bundle only.
   - With --apply, it also runs bash run-production-cms-patch.sh apply on the server.
+  - --apply-product-copy backs up and repairs only the legacy product FAQ; no other content patches run.
   - Run app deployment first when the CMS patch depends on new Payload schema.
 EOF
 }
@@ -29,6 +31,8 @@ parse_args() {
         SERVER_DIR="${2:-}"; shift 2 ;;
       --apply)
         APPLY="true"; shift ;;
+      --apply-product-copy)
+        APPLY="true"; APPLY_COMMAND="apply-product-copy"; shift ;;
       -h|--help)
         usage; exit 0 ;;
       *)
@@ -73,7 +77,7 @@ main() {
     echo "==> Apply CMS patch on server"
     remote "set -euo pipefail
       cd \"$remote_patch_dir/$PKG_DIR\"
-      SERVER_DIR=\"$SERVER_DIR\" bash run-production-cms-patch.sh apply
+      SERVER_DIR=\"$SERVER_DIR\" bash run-production-cms-patch.sh \"$APPLY_COMMAND\"
     "
   else
     echo ""

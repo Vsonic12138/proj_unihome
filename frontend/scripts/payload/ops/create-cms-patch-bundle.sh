@@ -58,6 +58,7 @@ assemble_pkg() {
   copy_path "scripts/payload/ops/migrate-news-schema.ts"
   copy_path "scripts/payload/ops/migrate-case-studies-sort-order.ts"
   copy_path "scripts/payload/migrations/data/migrate-documentation-center.ts"
+  copy_path "scripts/payload/migrations/data/migrate-product-faq-copy.ts"
   copy_path "scripts/payload/ops/apply-local-cms-patches.ts"
   copy_path "scripts/payload/seed/seed-news.ts"
   copy_path "scripts/payload/lib"
@@ -85,6 +86,7 @@ assemble_pkg() {
     "news-schema-migration",
     "case-studies-sort-order",
     "documentation-center",
+    "product-faq-copy",
     "home-sponsor-logos",
     "news-seed-and-home-showcase"
   ]
@@ -99,7 +101,7 @@ write_checksums() {
     local rel
     rel="${file#"$PKG_DIR/"}"
     printf "%s  %s\n" "$(sha256_file "$file")" "$rel" >> "$PKG_DIR/SHA256SUMS"
-  done < <(find "$PKG_DIR" -type f -print0 | sort -z)
+  done < <(find "$PKG_DIR" -type f ! -path "$PKG_DIR/SHA256SUMS" -print0 | sort -z)
 }
 
 pack_bundle() {

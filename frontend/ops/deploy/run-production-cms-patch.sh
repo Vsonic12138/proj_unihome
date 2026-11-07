@@ -86,6 +86,7 @@ cmd_check() {
   [ -f "$SCRIPT_DIR/scripts/payload/ops/migrate-news-schema.ts" ] || die "补丁包缺少新闻 schema migration 脚本"
   [ -f "$SCRIPT_DIR/scripts/payload/ops/migrate-case-studies-sort-order.ts" ] || die "补丁包缺少案例排序 migration 脚本"
   [ -f "$SCRIPT_DIR/scripts/payload/migrations/data/migrate-documentation-center.ts" ] || die "补丁包缺少文档中心迁移脚本"
+  [ -f "$SCRIPT_DIR/scripts/payload/migrations/data/migrate-product-faq-copy.ts" ] || die "补丁包缺少产品 FAQ 文案补丁"
   [ -d "$SCRIPT_DIR/src/payload" ] || die "补丁包缺少 src/payload"
   [ -d "$SCRIPT_DIR/messages" ] || die "补丁包缺少 messages"
   [ -d "$SCRIPT_DIR/public/images/sponsors" ] || die "补丁包缺少赞助商图片"
@@ -139,6 +140,16 @@ cmd_backup() {
 }
 
 cmd_apply() {
+  local scope="${1:-all}"
+  if [ "$scope" = "product-copy" ]; then
+    need_cmd sha256sum
+    [ -f "$SCRIPT_DIR/SHA256SUMS" ] || die "补丁包缺少 SHA256SUMS"
+    (cd "$SCRIPT_DIR" && sha256sum --check --strict SHA256SUMS >/dev/null) || die "补丁校验失败"
+    local patch_version deploy_version
+    patch_version="$(json_value "$SCRIPT_DIR/CMS_PATCH_RELEASE.json" version)"
+    deploy_version="$(json_value "$DEPLOY_DIR/RELEASE.json" version)"
+    [ -n "$patch_version" ] && [ "$patch_version" = "$deploy_version" ] || die "产品 FAQ 补丁要求同版本应用已部署"
+  fi
   cmd_backup
 
   local network database_uri
@@ -151,24 +162,30 @@ cmd_apply() {
 
   mkdir -p "$SERVER_DIR/media"
 
-  log "在临时 Node 容器中安装依赖并执行 schema migration + CMS 内容补丁"
+  log "在临时 Node 容器中安装依赖并执行 CMS 补丁（scope=$scope）"
   docker run --rm \
     --network "$network" \
     --env-file "$ENV_FILE" \
     -e NODE_ENV=production \
     -e DATABASE_URI="$database_uri" \
     -e DATABASE_URL="$database_uri" \
+    -e CMS_PATCH_SCOPE="$scope" \
     -v "$SCRIPT_DIR:/workspace" \
     -v "$SERVER_DIR/media:/workspace/media" \
     -w /workspace \
     "$RUNNER_IMAGE" \
     bash -lc 'set -euo pipefail
       npm ci
+      if [ "$CMS_PATCH_SCOPE" = "product-copy" ]; then
+        PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/migrations/data/migrate-product-faq-copy.ts --apply
+        exit 0
+      fi
       PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/ops/migrate-news-schema.ts
       PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/ops/migrate-case-studies-sort-order.ts
       PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/migrations/data/migrate-documentation-center.ts
       PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/ops/apply-local-cms-patches.ts
       PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/seed/seed-news.ts
+      PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/migrations/data/migrate-product-faq-copy.ts --apply
     '
 
   log "修复 media 目录权限"
@@ -186,6 +203,7 @@ Usage:
   bash run-production-cms-patch.sh check
   bash run-production-cms-patch.sh backup
   bash run-production-cms-patch.sh apply
+  bash run-production-cms-patch.sh apply-product-copy
 
 Environment overrides:
   SERVER_DIR=/opt/proj_unihome
@@ -197,8 +215,9 @@ Environment overrides:
 
 Notes:
   - Run this after the matching app version has been deployed.
-  - apply always runs backup first.
-  - schema push is enabled only for the schema initialization command.
+  - apply and apply-product-copy always run backup first.
+  - apply-product-copy only repairs the known legacy LLM FAQ in zh/en/ja.
+  - Schema push is disabled for all patch commands.
 EOF
 }
 
@@ -208,6 +227,7 @@ main() {
     check) cmd_check ;;
     backup) cmd_backup ;;
     apply) cmd_apply ;;
+    apply-product-copy) cmd_apply product-copy ;;
     ""|-h|--help) usage ;;
     *) usage; die "未知命令: $cmd" ;;
   esac

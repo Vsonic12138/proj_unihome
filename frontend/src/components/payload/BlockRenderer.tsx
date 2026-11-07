@@ -18,6 +18,7 @@ import {
   type ProductsCatalog,
 } from "@/lib/payload";
 import { clampNewsShowcaseLimit } from "@/lib/news";
+import { countCatalogProducts, formatProductCountCopy } from "@/lib/productCopy";
 import Image from "next/image";
 import { draftMode } from "next/headers";
 import { unstable_noStore as noStore } from "next/cache";
@@ -149,7 +150,7 @@ const BlockRenderer = async ({
           (block as any)?.viewDetailsCta ?? ctaFallback,
         );
 
-        const catalog = await tryGetProductsCatalog({
+        const catalog = productsCatalog ?? await tryGetProductsCatalog({
           payload,
           locale: payloadLocale,
           // 产品目录属于“对外展示”的列表内容：即使在页面草稿预览，也只展示已发布产品
@@ -222,7 +223,10 @@ const BlockRenderer = async ({
         const finalSeries = [...orderedSeries.filter(Boolean), ...remaining];
 
         const copy = {
-          coreTitle: (block as any)?.coreTitle ?? "",
+          coreTitle: formatProductCountCopy(
+            (block as any)?.coreTitle ?? "",
+            countCatalogProducts(catalog),
+          ),
           coreDescription: (block as any)?.coreDescription ?? "",
           viewDetailsCta,
           series: finalSeries,

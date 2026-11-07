@@ -4,6 +4,13 @@
 
 本地应用命令和路径均以 `frontend/` 为工作目录；生产服务器目录 `/opt/proj_unihome` 与容器名称保持不变。
 
+## 最近部署记录（2026-10-29）
+
+- 阿里云已发布 V1.38.2，发布目录为 `/opt/proj_unihome/releases/v1.38.2-20261029T042605Z`；三语页面、6 款产品目录、SEO 标题、FAQ 与 sitemap 已验收，CMS 返回 HTTP 200，PostgreSQL 健康。
+- 数据库及媒体备份保存在 `/opt/proj_unihome/backups/v1.38.2-20261029T042605Z`。旧部署保存在该发布目录的 `previous-deploy/`，旧应用镜像标签为 `proj-unihome-app:rollback-1.38.1-20261029`。
+- 本次因本机 Docker 不可用，在本地继承线上公开域名/Turnstile 参数构建 Next.js standalone，再用服务器已有的 Node 20 基础镜像封装运行镜像；候选容器验收后，仍通过 `deploy.sh update` 切换应用，数据库与媒体沿用原目录。
+- FAQ 定向补丁修订 3 补齐了日文 CMS 的“3 種類”旧表述；最后一轮仅修改日文答案，随后预览返回 0 处待修改。最终验收记录位于发布目录的 `final-verification.jsonl`。
+
 ## 当前结论
 
 当前推荐的生产发布方式是：

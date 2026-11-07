@@ -40,7 +40,7 @@ export async function generateMetadata({
   const description = page.seo?.description;
 
   return {
-    title: title ? `${title} | Startup` : undefined,
+    title: title ?? undefined,
     description: description ?? undefined,
     alternates: buildAlternates({ locale, pathSuffix: "/contact" }),
   };

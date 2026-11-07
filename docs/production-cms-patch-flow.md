@@ -186,7 +186,9 @@ db_backup_YYYYMMDD_HHMMSS.dump.gz
 
 回滚生产数据库和媒体属于高风险操作，应在维护窗口手动执行，并先停止 app 容器。
 
-## 文档中心迁移（一次性）
+## 文档中心迁移（历史一次性操作）
+
+以下页面发布说明对应 V1.38.0/V1.38.1。V1.38.2 已暂时隐藏 `/developers` 的公开入口与 sitemap，无需为本次清理发布该页面；文档中心外链和开源项目继续保留。
 
 应用 V1.38.x 与对应 CMS 补丁部署完成后，仍需在 Payload Admin 人工完成两项页面状态变更（不通过脚本自动执行，避免补丁重跑覆盖人为状态）：
 
@@ -199,6 +201,21 @@ db_backup_YYYYMMDD_HHMMSS.dump.gz
 
 - CMS 补丁中的 `migrate-documentation-center.ts` 只替换导航/页脚旧链接为 `https://developer.unitc.cn`，幂等可重跑，**不修改页面发布状态**。
 - 页面状态变更由管理员在 Admin 手工执行一次（Payload 版本历史留痕），不依赖脚本重跑。
+
+## V1.38.2 产品 FAQ 定向补丁
+
+本次应用更新直接隐藏三处失效入口、按实际展示目录修正三语产品数量，并清除页面标题中的 Startup。生产数据库中已保存的旧“大模型产品”FAQ 使用独立补丁修正，不需要重跑新闻、首页、媒体或 schema 补丁。
+
+经明确批准后，从 `frontend/` 按顺序执行：
+
+```bash
+npm run deploy:aliyun:update
+npm run deploy:aliyun:cms-patch -- --apply-product-copy
+```
+
+`--apply-product-copy` 上传同版本补丁后调用 `run-production-cms-patch.sh apply-product-copy`，沿用版本门禁、校验和和数据库/媒体备份；仅修复已知三语大模型 FAQ 中的旧三款推荐与 RAI-Q2 关联，不改变页面发布状态，不删除产品。默认完整 `apply` 也已登记该幂等补丁，但本次发布应选用定向入口。
+
+本地可以先运行 `npm run cms:data:migrate:product-faq-copy` 预览；`-- --apply` 为显式写入。本脚本关闭语言回退，缺少对应语言问题时跳过，不用中文内容覆盖其他语言。
 
 ## 发布后检查
 
@@ -215,7 +232,9 @@ curl -I https://<your-domain>/ja
 - 中文、英文、日文首页都能访问
 - 赞助商 Logo 区块出现
 - Logo 图片可以加载
-- `/zh/developers` 开发者服务入口页可访问（HTTP 200），页面显示文档中心外链 CTA
+- 三语导航/页脚不出现 `/developers`、`/case-studies`、`/case-studies/co-research` 入口，sitemap 也不包含这些地址
+- 三语产品页介绍、目录标题和 SEO 描述中的数量与实际展示产品卡片一致，标题不含 Startup
+- 定向补丁后，大模型 FAQ 仅推荐 RAI-P4、RAI-M4，关联标签不含 RAI-Q2
 - 旧知识库地址 `/zh/developers/knowledge-base` 返回 404
 - 导航/页脚“文档中心”外链指向 `https://developer.unitc.cn`（新标签页打开）
 - Payload API 公开查询 `developers-knowledge-base` 返回空（`GET /api/pages?where[slug][equals]=developers-knowledge-base` 的 `totalDocs=0`）

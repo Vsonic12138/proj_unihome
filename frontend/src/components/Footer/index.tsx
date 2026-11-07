@@ -1,4 +1,5 @@
 "use client";
+import { isHiddenPublicRoute } from "@/lib/publicRoutes";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -176,8 +177,8 @@ const Footer = ({ locale, footerData, siteSettings }: FooterProps) => {
         label: String(link?.label ?? ""),
         path: String(link?.href ?? ""),
       }))
-      .filter((item) => item.label && item.path),
-  }));
+      .filter((item) => item.label && item.path && !isHiddenPublicRoute(item.path)),
+  })).filter((column) => column.items.length > 0);
 
   const footerContactInfo = (footerData as any)?.contactInfo ?? null;
   const payloadPhone = String(footerContactInfo?.phone ?? siteSettings?.contactInfo?.phone ?? "").trim();

@@ -3,6 +3,7 @@ import { locales } from "@/i18n/routing";
 import { buildSitemapAlternates, getPublicServerUrl } from "@/lib/seo";
 import type { MetadataRoute } from "next";
 import { buildNewsDetailPath, getNewsPathSuffix } from "@/lib/news";
+import { isHiddenPublicRoute } from "@/lib/publicRoutes";
 
 export const dynamic = "force-dynamic";
 
@@ -33,13 +34,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.9,
       alternates: buildSitemapAlternates({ pathSuffix: "/products", serverUrl }),
-    });
-
-    routes.push({
-      url: `${serverUrl}/${locale}/case-studies`,
-      changeFrequency: "weekly",
-      priority: 0.8,
-      alternates: buildSitemapAlternates({ pathSuffix: "/case-studies", serverUrl }),
     });
 
     routes.push({
@@ -74,8 +68,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const pageSlugToPath: Record<string, string> = {
       error: "/error",
       products: "/products",
-      developers: "/developers",
-      "case-studies": "/case-studies",
       "developers-open-source": "/developers/open-source",
       "case-studies-practical-teaching": "/case-studies/practical-teaching",
       "case-studies-sci-tech-innovation": "/case-studies/sci-tech-innovation",
@@ -86,7 +78,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     pages.docs.forEach((page) => {
       if (!page.slug) return;
       const pathSuffix = pageSlugToPath[page.slug];
-      if (!pathSuffix) return;
+      if (!pathSuffix || isHiddenPublicRoute(pathSuffix)) return;
       for (const locale of locales) {
         routes.push({
           url: `${serverUrl}/${locale}${pathSuffix}`,
@@ -130,7 +122,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     cases.docs.forEach((cs) => {
-      if (cs.slug) {
+      if (cs.slug && !isHiddenPublicRoute(`/case-studies/${cs.slug}`)) {
         for (const locale of locales) {
           routes.push({
             url: `${serverUrl}/${locale}/case-studies/${cs.slug}`,

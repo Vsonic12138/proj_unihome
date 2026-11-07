@@ -43,6 +43,7 @@
     "scripts",
     "backups",
     "proj-unihome-deploy-bundle",
+    "proj-unihome-cms-patch-bundle",
     "proj-unihome-case-studies-schema-patch"
   ]
 }

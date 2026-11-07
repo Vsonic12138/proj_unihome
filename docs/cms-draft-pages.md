@@ -1,6 +1,6 @@
 # CMS 草稿页面记录
 
-更新时间：2026-06-09
+更新时间：2026-10-29
 
 本文记录当前应保持为草稿的 Payload `pages` 页面。草稿页不应作为正式前台入口发布；如需重新启用，应先确认页面内容、导航入口、SEO 文案和三语字段。
 
@@ -20,7 +20,6 @@
 
 | Slug | 前台路径示例 | 说明 |
 | --- | --- | --- |
-| `developers` | `/zh/developers` | 开发者服务入口页（页眉“开发者服务”父级下拉使用；页脚“开发者中心”直链），页面内提供文档中心外链 CTA 与开源项目等入口。 |
 | `developers-open-source` | `/zh/developers/open-source` | 开发者服务下的开源项目入口。 |
 | `case-studies-practical-teaching` | `/zh/case-studies/practical-teaching` | 实训教学案例入口。 |
 | `case-studies-sci-tech-innovation` | `/zh/case-studies/sci-tech-innovation` | 科技创新案例入口。 |
@@ -33,6 +32,10 @@
 - 旧地址 `/[locale]/developers/knowledge-base` 不再存在，返回 404；CMS 页面保留为草稿。
 - 不要通过 `cms:publish:*` 重新发布 `developers-knowledge-base`；`ops/publish.ts` 已显式跳过该 slug。
 - 导航/页脚中的文档中心外链在 Payload Admin（navigation / footer Globals）中维护，三语标签：文档中心 / Documentation / ドキュメントセンター。
+
+## 暂时隐藏的公开入口
+
+V1.38.2 起，`/developers`、`/case-studies`、`/case-studies/co-research` 的 Header/Footer 入口及 sitemap 地址统一隐藏，覆盖 zh/en/ja。CMS 页面、发布状态与导航原始配置保持原状，便于内容准备完成后恢复。文档中心外链、开源项目和四个正式案例分类继续展示。
 
 ## 维护规则
 

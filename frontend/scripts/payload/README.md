@@ -40,6 +40,7 @@
 - `npm run cms:data:migrate:footer:contact-info`
 - `npm run cms:data:migrate:cookie-privacy-link:localized`
 - `npm run cms:data:migrate:documentation-center`
+- `npm run cms:data:migrate:product-faq-copy`：默认预览三语旧大模型 FAQ 修正；本地加 `-- --apply` 写入，生产使用受控 `--apply-product-copy` 补丁入口。
 - `npm run cms:schema:create -- <name>`
 - `npm run cms:schema:migrate`
 - `npm run cms:schema:status`

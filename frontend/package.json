@@ -1,6 +1,6 @@
 {
   "name": "proj_uinhome",
-  "version": "1.38.1",
+  "version": "1.38.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -38,6 +38,7 @@
     "cms:data:migrate:cookie-privacy-link:localized": "node --import tsx/esm scripts/payload/migrations/data/migrate-cookie-privacy-link-localized.ts",
     "cms:data:migrate:cookie-policy-disclosure": "node --import tsx/esm scripts/payload/migrations/data/migrate-cookie-policy-disclosure.ts",
     "cms:data:migrate:documentation-center": "node --import tsx/esm scripts/payload/migrations/data/migrate-documentation-center.ts",
+    "cms:data:migrate:product-faq-copy": "node --import tsx/esm scripts/payload/migrations/data/migrate-product-faq-copy.ts",
     "cms:schema:create": "payload migrate:create",
     "cms:schema:migrate": "payload migrate",
     "cms:schema:status": "payload migrate:status",

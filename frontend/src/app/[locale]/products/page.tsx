@@ -3,7 +3,7 @@ import ProductsFAQ from "@/components/Products/FAQ";
 import {
   tryGetPageBySlug,
   tryGetPayloadClient,
-  tryGetGlobals,
+  tryGetProductsCatalog,
   tryGetFAQs,
   toPayloadLocale,
 } from "@/lib/payload";
@@ -14,6 +14,7 @@ import { getTranslations } from "next-intl/server";
 import { draftMode } from "next/headers";
 import { unstable_noStore as noStore } from "next/cache";
 import BlockRenderer from "@/components/payload/BlockRenderer";
+import { countCatalogProducts, formatProductCountCopy } from "@/lib/productCopy";
 
 export const dynamic = "force-dynamic";
 
@@ -41,10 +42,14 @@ export async function generateMetadata({
   });
   if (!page) return {};
   const title = page.seo?.title ?? page.title;
-  const description = page.seo?.description;
+  const catalog = await tryGetProductsCatalog({ payload, locale: payloadLocale });
+  const description = formatProductCountCopy(
+    page.seo?.description ?? "",
+    countCatalogProducts(catalog),
+  );
 
   return {
-    title: title ? `${title} | Startup` : undefined,
+    title: title ?? undefined,
     description: description ?? undefined,
     alternates: buildAlternates({ locale, pathSuffix: "/products" }),
   };
@@ -67,7 +72,7 @@ const ProductsPage = async ({ params }: PageParams) => {
   });
 
   if (!payload) return notFound();
-  const [page, globals] = await Promise.all([
+  const [page, catalog] = await Promise.all([
     tryGetPageBySlug({
       payload,
       locale: payloadLocale,
@@ -75,12 +80,15 @@ const ProductsPage = async ({ params }: PageParams) => {
       depth: 3,
       draft: isPreview,
     }),
-    tryGetGlobals({ payload, locale: payloadLocale, depth: 1 }),
+    tryGetProductsCatalog({ payload, locale: payloadLocale }),
   ]);
   if (!page?.title) return notFound();
 
   const introTitle = (page as any)?.intro?.title ?? page.title;
-  const introDescription = (page as any)?.intro?.description ?? page.seo?.description ?? "";
+  const introDescription = formatProductCountCopy(
+    (page as any)?.intro?.description ?? page.seo?.description ?? "",
+    countCatalogProducts(catalog),
+  );
 
   return (
     <>
@@ -89,7 +97,7 @@ const ProductsPage = async ({ params }: PageParams) => {
         description={introDescription}
       />
       {Array.isArray((page as any)?.blocks) ? (
-        <BlockRenderer locale={locale} blocks={(page as any).blocks} />
+        <BlockRenderer locale={locale} blocks={(page as any).blocks} productsCatalog={catalog} />
       ) : null}
       {faqItems && faqItems.length > 0 && (
         <ProductsFAQ copy={{ title: faqData.title ?? "常见问题", items: faqItems }} />
