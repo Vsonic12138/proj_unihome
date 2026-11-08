@@ -12,22 +12,27 @@ type NewsCardProps = {
   item: NewsListItem;
   categoryLabel: string;
   readMore: string;
+  readOriginal: string;
+  wechatLabel: string;
 };
+
+const CARD_CLASSES =
+  "group dark:bg-gray-dark/80 flex h-full flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-white/10";
 
 export function NewsCard({
   locale,
   item,
   categoryLabel,
   readMore,
+  readOriginal,
+  wechatLabel,
 }: NewsCardProps) {
   const href = buildNewsDetailPath(locale, item.slug);
   const date = formatNewsDate(item.publishDate, locale);
+  const isExternal = Boolean(item.externalUrl);
 
-  return (
-    <Link
-      href={href}
-      className="group dark:bg-gray-dark/80 flex h-full flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-white/10"
-    >
+  const body = (
+    <>
       <div className="dark:bg-dark-3 relative aspect-[16/9] overflow-hidden bg-gray-100">
         {item.coverImage ? (
           <Image
@@ -53,6 +58,11 @@ export function NewsCard({
           <span className="bg-primary/10 text-primary dark:bg-primary/20 rounded-full px-3 py-1 text-xs font-medium">
             {categoryLabel}
           </span>
+          {isExternal ? (
+            <span className="rounded-full bg-[#07C160]/10 px-3 py-1 text-xs font-medium text-[#07C160]">
+              {wechatLabel}
+            </span>
+          ) : null}
           {date ? (
             <time
               dateTime={item.publishDate ?? undefined}
@@ -76,23 +86,59 @@ export function NewsCard({
         )}
 
         <span className="bg-primary group-hover:bg-primary/90 mt-auto inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white transition-colors">
-          {readMore}
-          <svg
-            className="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            aria-hidden
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
+          {isExternal ? readOriginal : readMore}
+          {isExternal ? (
+            <svg
+              className="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"
+              />
+            </svg>
+          ) : (
+            <svg
+              className="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          )}
         </span>
       </div>
+    </>
+  );
+
+  if (item.externalUrl) {
+    return (
+      <a
+        href={item.externalUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={CARD_CLASSES}
+      >
+        {body}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={href} className={CARD_CLASSES}>
+      {body}
     </Link>
   );
 }

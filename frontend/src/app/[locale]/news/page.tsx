@@ -125,6 +125,8 @@ export default async function NewsListPage({
                   item={item}
                   categoryLabel={categoryLabels[item.category]}
                   readMore={t("showcase.readMore")}
+                  readOriginal={t("showcase.readOriginal")}
+                  wechatLabel={t("source.wechat")}
                 />
               ))}
             </div>

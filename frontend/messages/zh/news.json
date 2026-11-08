@@ -4,7 +4,11 @@
       "title": "最新动态",
       "description": "了解有你同创的产品进展、行业观察与媒体报道。",
       "readMore": "阅读详情",
+      "readOriginal": "阅读原文",
       "viewAll": "查看全部动态"
+    },
+    "source": {
+      "wechat": "公众号"
     },
     "category": {
       "company": "公司动态",

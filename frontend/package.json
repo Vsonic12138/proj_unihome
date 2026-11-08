@@ -1,6 +1,6 @@
 {
   "name": "proj_uinhome",
-  "version": "1.39.0",
+  "version": "1.40.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -42,6 +42,7 @@
     "cms:schema:create": "payload migrate:create",
     "cms:schema:migrate": "payload migrate",
     "cms:schema:status": "payload migrate:status",
+    "cms:migrate:news-wechat-url": "node --import tsx/esm scripts/payload/ops/migrate-news-wechat-url.ts",
     "cms:schema:push:dev": "PAYLOAD_SCHEMA_PUSH=true node --import tsx/esm scripts/payload/dev/push-schema.ts",
     "version:minor": "npm version minor --no-git-tag-version",
     "version:patch": "npm version patch --no-git-tag-version",

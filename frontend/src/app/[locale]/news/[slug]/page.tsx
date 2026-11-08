@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { unstable_noStore as noStore } from "next/cache";
 import { draftMode } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import RichText from "@/components/payload/RichText";
@@ -12,6 +12,8 @@ import {
   formatNewsDate,
   getNewsPathSuffix,
   getNewsCategoryTranslationKey,
+  isWeChatNewsVisibleInLocale,
+  normalizeWeChatArticleUrl,
 } from "@/lib/news";
 import {
   resolveMediaURL,
@@ -45,6 +47,11 @@ export async function generateMetadata({
     draft: isPreview,
   })) as any;
   if (!doc) return {};
+
+  // 公众号跳转卡片没有站内正文，不应被搜索引擎收录。
+  if (normalizeWeChatArticleUrl(doc?.wechatUrl)) {
+    return { robots: { index: false, follow: false } };
+  }
 
   const title = String(doc?.seo?.title ?? doc?.title ?? "").trim();
   const description = String(
@@ -84,6 +91,14 @@ export default async function NewsDetailPage({ params }: NewsPageProps) {
     draft: isPreview,
   })) as any;
   if (!doc) notFound();
+
+  const wechatUrl = normalizeWeChatArticleUrl(doc.wechatUrl);
+  if (wechatUrl) {
+    if (isWeChatNewsVisibleInLocale(locale)) {
+      redirect(wechatUrl);
+    }
+    notFound();
+  }
 
   const coverURL = resolveMediaURL(doc.coverImage);
   const date = formatNewsDate(doc.publishDate, locale);

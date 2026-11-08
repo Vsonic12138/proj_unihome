@@ -57,6 +57,7 @@ assemble_pkg() {
   copy_path "tsconfig.json"
   copy_path "scripts/payload/ops/migrate-news-schema.ts"
   copy_path "scripts/payload/ops/migrate-case-studies-sort-order.ts"
+  copy_path "scripts/payload/ops/migrate-news-wechat-url.ts"
   copy_path "scripts/payload/migrations/data/migrate-documentation-center.ts"
   copy_path "scripts/payload/migrations/data/migrate-product-faq-copy.ts"
   copy_path "scripts/payload/ops/apply-local-cms-patches.ts"
@@ -85,6 +86,7 @@ assemble_pkg() {
   "patches": [
     "news-schema-migration",
     "case-studies-sort-order",
+    "news-wechat-url-schema",
     "documentation-center",
     "product-faq-copy",
     "home-sponsor-logos",

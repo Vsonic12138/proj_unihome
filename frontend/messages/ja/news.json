@@ -4,7 +4,11 @@
       "title": "最新ニュース",
       "description": "UniHomeの製品情報、業界動向、メディア掲載情報をお届けします。",
       "readMore": "詳細を見る",
+      "readOriginal": "WeChatで読む",
       "viewAll": "すべてのニュースを見る"
+    },
+    "source": {
+      "wechat": "WeChat"
     },
     "category": {
       "company": "企業ニュース",

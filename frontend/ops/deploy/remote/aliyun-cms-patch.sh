@@ -12,12 +12,13 @@ PKG_DIR="proj-unihome-cms-patch-bundle"
 usage() {
   cat <<'EOF'
 Usage:
-  bash ops/deploy/remote/aliyun-cms-patch.sh [--host <ssh-host>] [--server-dir <dir>] [--apply | --apply-product-copy]
+  bash ops/deploy/remote/aliyun-cms-patch.sh [--host <ssh-host>] [--server-dir <dir>] [--apply | --apply-product-copy | --apply-news-wechat-schema]
 
 Notes:
   - Without --apply, this script builds and uploads the CMS patch bundle only.
   - With --apply, it also runs bash run-production-cms-patch.sh apply on the server.
   - --apply-product-copy backs up and repairs only the legacy product FAQ; no other content patches run.
+  - --apply-news-wechat-schema backs up and runs only the news wechat_url schema migration.
   - Run app deployment first when the CMS patch depends on new Payload schema.
 EOF
 }
@@ -33,6 +34,8 @@ parse_args() {
         APPLY="true"; shift ;;
       --apply-product-copy)
         APPLY="true"; APPLY_COMMAND="apply-product-copy"; shift ;;
+      --apply-news-wechat-schema)
+        APPLY="true"; APPLY_COMMAND="apply-news-wechat-schema"; shift ;;
       -h|--help)
         usage; exit 0 ;;
       *)

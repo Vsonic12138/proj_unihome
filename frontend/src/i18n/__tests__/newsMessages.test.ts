@@ -8,6 +8,8 @@ const requiredPaths = [
   "showcase.title",
   "showcase.description",
   "showcase.readMore",
+  "showcase.readOriginal",
+  "source.wechat",
   "category.company",
   "category.industry",
   "category.media",

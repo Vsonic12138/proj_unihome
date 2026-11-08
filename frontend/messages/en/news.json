@@ -4,7 +4,11 @@
       "title": "Latest News",
       "description": "Follow UniHome product updates, industry perspectives, and media coverage.",
       "readMore": "Read more",
+      "readOriginal": "Read on WeChat",
       "viewAll": "View all news"
+    },
+    "source": {
+      "wechat": "WeChat"
     },
     "category": {
       "company": "Company News",

@@ -124,6 +124,8 @@ const BlockRenderer = async ({
             items={items}
             copy={{
               readMore: newsMessages("showcase.readMore"),
+              readOriginal: newsMessages("showcase.readOriginal"),
+              wechatLabel: newsMessages("source.wechat"),
               categoryLabels: {
                 company: newsMessages("category.company"),
                 industry: newsMessages("category.industry"),

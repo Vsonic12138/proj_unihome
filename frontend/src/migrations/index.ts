@@ -6,6 +6,7 @@ import * as migration_20260422_055512 from './20260422_055512';
 import * as migration_20260714_013300_sponsor_schema_baseline from './20260714_013300_sponsor_schema_baseline';
 import * as migration_20260714_013342_news_showcase from './20260714_013342_news_showcase';
 import * as migration_20260721_020000_case_studies_sort_order from './20260721_020000_case_studies_sort_order';
+import * as migration_20261108_000000_news_wechat_url from './20261108_000000_news_wechat_url';
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20260721_020000_case_studies_sort_order.up,
     down: migration_20260721_020000_case_studies_sort_order.down,
     name: '20260721_020000_case_studies_sort_order',
+  },
+  {
+    up: migration_20261108_000000_news_wechat_url.up,
+    down: migration_20261108_000000_news_wechat_url.down,
+    name: '20261108_000000_news_wechat_url',
   },
 ];

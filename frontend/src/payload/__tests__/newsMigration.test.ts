@@ -20,6 +20,36 @@ test("sponsor baseline migration is idempotent for existing databases", async ()
   assert.match(source, /CREATE INDEX IF NOT EXISTS/);
 });
 
+test("news wechat url migration adds both columns idempotently and is registered", async () => {
+  const source = await readMigration("20261108_000000_news_wechat_url.ts");
+
+  assert.match(
+    source,
+    /ALTER TABLE "news" ADD COLUMN IF NOT EXISTS "wechat_url" varchar/,
+  );
+  assert.match(
+    source,
+    /ALTER TABLE "_news_v" ADD COLUMN IF NOT EXISTS "version_wechat_url" varchar/,
+  );
+  assert.match(source, /DROP COLUMN IF EXISTS "wechat_url"/);
+  assert.match(source, /DROP COLUMN IF EXISTS "version_wechat_url"/);
+
+  const index = await fs.readFile(
+    path.resolve(process.cwd(), "src", "migrations", "index.ts"),
+    "utf8",
+  );
+  const entries = [
+    ...index.matchAll(/^\s+name: '([^']+)',\s*$/gm),
+  ].map((match) => match[1]);
+
+  assert.equal(entries[entries.length - 1], "20261108_000000_news_wechat_url");
+  assert.ok(
+    index.includes(
+      "import * as migration_20261108_000000_news_wechat_url from './20261108_000000_news_wechat_url';",
+    ),
+  );
+});
+
 test("news migration removes locked-document references before news tables", async () => {
   const source = await readMigration("20260714_013342_news_showcase.ts");
   const dropConstraint = source.indexOf(

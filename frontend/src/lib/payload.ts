@@ -3,6 +3,7 @@ import "server-only";
 import type { Payload } from "payload";
 import net from "node:net";
 import {
+  buildPublicNewsWhere,
   buildPublishedNewsWhere,
   NEWS_LIST_PAGE_SIZE,
   normalizeNewsListItem,
@@ -311,7 +312,7 @@ export async function tryGetLatestNews(args: {
   const { payload, locale, limit = 3 } = args;
   const res = await payload.find({
     collection: "news",
-    where: buildPublishedNewsWhere(),
+    where: buildPublicNewsWhere({ locale }),
     limit,
     sort: "-publishDate",
     depth: 2,
@@ -345,9 +346,7 @@ export async function tryGetNewsPage(args: {
   } = args;
   const res = await payload.find({
     collection: "news",
-    where: buildPublishedNewsWhere(
-      category ? { category: { equals: category } } : undefined,
-    ),
+    where: buildPublicNewsWhere({ locale, category }),
     sort: "-publishDate",
     page,
     limit,

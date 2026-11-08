@@ -671,13 +671,17 @@ export interface News {
   id: number;
   title: string;
   /**
-   * Use lowercase letters, numbers, and hyphens only, for example company-launch-2026.
+   * Use lowercase letters, numbers, and hyphens only, for example company-launch-2026. WeChat link cards may leave this blank; the slug is generated automatically as wechat-YYYYMMDD-xxxxxx.
    */
-  slug: string;
+  slug?: string | null;
+  /**
+   * When filled in, this news item is shown on the website as a link card that opens the original WeChat article. It appears on the Chinese site only, and the content body may stay empty. The URL must start with https://mp.weixin.qq.com/.
+   */
+  wechatUrl?: string | null;
   category: 'company' | 'industry' | 'media';
   coverImage?: (number | null) | Media;
   summary?: string | null;
-  content: {
+  content?: {
     root: {
       type: string;
       children: {
@@ -691,7 +695,7 @@ export interface News {
       version: number;
     };
     [k: string]: unknown;
-  };
+  } | null;
   publishDate: string;
   seo?: {
     title?: string | null;
@@ -1233,6 +1237,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
 export interface NewsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  wechatUrl?: T;
   category?: T;
   coverImage?: T;
   summary?: T;

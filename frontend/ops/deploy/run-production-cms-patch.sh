@@ -85,6 +85,7 @@ cmd_check() {
   [ -f "$SCRIPT_DIR/payload.config.ts" ] || die "补丁包缺少 payload.config.ts"
   [ -f "$SCRIPT_DIR/scripts/payload/ops/migrate-news-schema.ts" ] || die "补丁包缺少新闻 schema migration 脚本"
   [ -f "$SCRIPT_DIR/scripts/payload/ops/migrate-case-studies-sort-order.ts" ] || die "补丁包缺少案例排序 migration 脚本"
+  [ -f "$SCRIPT_DIR/scripts/payload/ops/migrate-news-wechat-url.ts" ] || die "补丁包缺少新闻公众号 migration 脚本"
   [ -f "$SCRIPT_DIR/scripts/payload/migrations/data/migrate-documentation-center.ts" ] || die "补丁包缺少文档中心迁移脚本"
   [ -f "$SCRIPT_DIR/scripts/payload/migrations/data/migrate-product-faq-copy.ts" ] || die "补丁包缺少产品 FAQ 文案补丁"
   [ -d "$SCRIPT_DIR/src/payload" ] || die "补丁包缺少 src/payload"
@@ -150,6 +151,22 @@ cmd_apply() {
     deploy_version="$(json_value "$DEPLOY_DIR/RELEASE.json" version)"
     [ -n "$patch_version" ] && [ "$patch_version" = "$deploy_version" ] || die "产品 FAQ 补丁要求同版本应用已部署"
   fi
+  if [ "$scope" = "news-wechat-schema" ]; then
+    need_cmd sha256sum
+    [ -f "$SCRIPT_DIR/SHA256SUMS" ] || die "补丁包缺少 SHA256SUMS"
+    (cd "$SCRIPT_DIR" && sha256sum --check --strict SHA256SUMS >/dev/null) || die "补丁校验失败"
+    local patch_version deploy_version schema_from_version
+    patch_version="$(json_value "$SCRIPT_DIR/CMS_PATCH_RELEASE.json" version)"
+    deploy_version="$(json_value "$DEPLOY_DIR/RELEASE.json" version)"
+    schema_from_version="${NEWS_WECHAT_SCHEMA_FROM_VERSION:-1.39.0}"
+    [ -n "$patch_version" ] || die "补丁包缺少 CMS_PATCH_RELEASE.json 版本信息"
+    if [ "$patch_version" != "$deploy_version" ] && [ "$deploy_version" != "$schema_from_version" ]; then
+      die "新闻公众号 schema 补丁（$patch_version）要求目标部署版本为 $patch_version 或 $schema_from_version，当前部署版本为 ${deploy_version:-未记录}。schema-only 补丁可先于 1.40.0 应用部署执行，请在 RELEASE.json 正确的服务器上执行，或设置 NEWS_WECHAT_SCHEMA_FROM_VERSION 覆盖允许的旧版本。"
+    fi
+    # schema-only 补丁允许先于应用部署执行，因此跳过应用版本相等检查；备份仍会执行。
+    log "新闻公众号 schema 补丁为 schema-only 补丁，跳过应用版本相等检查（补丁 $patch_version / 部署 ${deploy_version:-未记录}）"
+    REQUIRE_APP_VERSION=false
+  fi
   cmd_backup
 
   local network database_uri
@@ -180,8 +197,13 @@ cmd_apply() {
         PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/migrations/data/migrate-product-faq-copy.ts --apply
         exit 0
       fi
+      if [ "$CMS_PATCH_SCOPE" = "news-wechat-schema" ]; then
+        PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/ops/migrate-news-wechat-url.ts
+        exit 0
+      fi
       PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/ops/migrate-news-schema.ts
       PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/ops/migrate-case-studies-sort-order.ts
+      PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/ops/migrate-news-wechat-url.ts
       PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/migrations/data/migrate-documentation-center.ts
       PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/ops/apply-local-cms-patches.ts
       PAYLOAD_SCHEMA_PUSH=false node --import tsx/esm scripts/payload/seed/seed-news.ts
@@ -204,6 +226,7 @@ Usage:
   bash run-production-cms-patch.sh backup
   bash run-production-cms-patch.sh apply
   bash run-production-cms-patch.sh apply-product-copy
+  bash run-production-cms-patch.sh apply-news-wechat-schema
 
 Environment overrides:
   SERVER_DIR=/opt/proj_unihome
@@ -212,11 +235,13 @@ Environment overrides:
   RUNNER_IMAGE=node:20-bookworm-slim
   REQUIRE_APP_VERSION=true
   INCLUDE_MEDIA_BACKUP=true
+  NEWS_WECHAT_SCHEMA_FROM_VERSION=1.39.0
 
 Notes:
   - Run this after the matching app version has been deployed.
   - apply and apply-product-copy always run backup first.
   - apply-product-copy only repairs the known legacy LLM FAQ in zh/en/ja.
+  - apply-news-wechat-schema is schema-only: it adds the news wechat_url columns and is safe before or after the 1.40.0 app deploy; backup runs first.
   - Schema push is disabled for all patch commands.
 EOF
 }
@@ -228,6 +253,7 @@ main() {
     backup) cmd_backup ;;
     apply) cmd_apply ;;
     apply-product-copy) cmd_apply product-copy ;;
+    apply-news-wechat-schema) cmd_apply news-wechat-schema ;;
     ""|-h|--help) usage ;;
     *) usage; die "未知命令: $cmd" ;;
   esac

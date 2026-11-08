@@ -145,10 +145,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     });
 
-    // 5. Fetch News
+    // 5. Fetch News（公众号跳转卡片只在站内作为跳转入口，不进入 sitemap）
     const news = await payload.find({
       collection: "news",
-      where: { _status: { equals: "published" } },
+      where: {
+        and: [
+          { _status: { equals: "published" } },
+          {
+            or: [
+              { wechatUrl: { exists: false } },
+              { wechatUrl: { equals: "" } },
+            ],
+          },
+        ],
+      },
       limit: 1000,
     });
 

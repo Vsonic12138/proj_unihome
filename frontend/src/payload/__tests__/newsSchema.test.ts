@@ -21,6 +21,17 @@ test("News localizes editorial copy but keeps routing metadata shared", () => {
 
   assert.equal(typeof fieldByName(fields, "slug")?.validate, "function");
 
+  const wechatUrl = fieldByName(fields, "wechatUrl");
+  assert.ok(wechatUrl, "wechatUrl");
+  assert.equal(wechatUrl.type, "text");
+  assert.notEqual(wechatUrl.localized, true);
+  assert.equal(wechatUrl.required, undefined);
+  assert.equal(typeof wechatUrl.validate, "function");
+  assert.equal(typeof wechatUrl.hooks?.beforeChange?.[0], "function");
+
+  assert.notEqual(fieldByName(fields, "content")?.required, true);
+  assert.equal(typeof fieldByName(fields, "content")?.validate, "function");
+
   const seo = fieldByName(fields, "seo");
   assert.equal(fieldByName(seo.fields, "title")?.localized, true);
   assert.equal(fieldByName(seo.fields, "description")?.localized, true);
@@ -37,6 +48,19 @@ test("News exposes all CMS labels in Chinese, English, and Japanese", () => {
   assert.ok(labels?.singular?.zh);
   assert.ok(labels?.singular?.en);
   assert.ok(labels?.singular?.ja);
+
+  for (const name of ["slug", "wechatUrl", "category", "content"]) {
+    const field = fieldByName(News.fields as any[], name);
+    for (const locale of ["zh", "en", "ja"]) {
+      assert.ok(field?.label?.[locale], `${name}.label.${locale}`);
+    }
+  }
+
+  const wechatDescription = fieldByName(News.fields as any[], "wechatUrl")
+    ?.admin?.description;
+  for (const locale of ["zh", "en", "ja"]) {
+    assert.ok(wechatDescription?.[locale], `wechatUrl.description.${locale}`);
+  }
 
   const category = fieldByName(News.fields as any[], "category");
   assert.deepEqual(
@@ -59,4 +83,38 @@ test("NewsShowcaseBlock localizes copy and constrains its item count", () => {
   assert.equal(limit.defaultValue, 3);
   assert.equal(limit.min, 1);
   assert.equal(limit.max, 6);
+});
+
+test("News slug may stay blank only for WeChat link-out cards", () => {
+  const slug = fieldByName(News.fields as any[], "slug");
+  const wechatUrl = "https://mp.weixin.qq.com/s/Cdkb_JgT6o4WgjzqkrWWnA";
+
+  assert.notEqual(slug.required, true);
+  assert.equal(
+    slug.validate("", { siblingData: { wechatUrl }, data: {} }),
+    true,
+  );
+  assert.equal(
+    slug.validate(undefined, { siblingData: { wechatUrl }, data: {} }),
+    true,
+  );
+  assert.equal(
+    typeof slug.validate("", { siblingData: {}, data: {} }),
+    "string",
+  );
+  assert.equal(
+    typeof slug.validate("", {
+      siblingData: { wechatUrl: "https://example.com/s/x" },
+      data: {},
+    }),
+    "string",
+  );
+  assert.equal(
+    slug.validate("company-launch-2026", { siblingData: {}, data: {} }),
+    true,
+  );
+  assert.equal(
+    typeof slug.validate("Bad Slug", { siblingData: { wechatUrl }, data: {} }),
+    "string",
+  );
 });

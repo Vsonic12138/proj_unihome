@@ -136,12 +136,25 @@ INCLUDE_MEDIA=true bash backup.sh run
 
 如果刚发布的新应用依赖尚未初始化的 schema，app 容器可能处于非 running 状态。补丁脚本会对此发出警告，但只要 Postgres 正常运行，仍会继续执行补丁，并在补丁完成后重新拉起 app。
 
+## 新闻公众号链接 schema-only 补丁（V1.40.0）
+
+V1.40.0 为新闻新增 `wechatUrl` 字段。新增列均可为空，旧版应用会忽略多出的列，因此采用**先补 schema、后发布应用**的顺序，避免新应用查询缺失列：
+
+```bash
+cd frontend
+npm run deploy:aliyun:cms-patch -- --apply-news-wechat-schema   # 校验补丁、备份 DB/media，只执行 20261108_000000_news_wechat_url
+npm run deploy:aliyun:update                                     # 再发布 1.40.0 应用
+```
+
+`apply-news-wechat-schema` 允许服务器当前版本为补丁版本或 `NEWS_WECHAT_SCHEMA_FROM_VERSION`（默认 `1.39.0`），先校验 `SHA256SUMS`、执行备份，再只运行 `scripts/payload/ops/migrate-news-wechat-url.ts`；migration 幂等，已登记时直接跳过。不要用通用 `apply` 代替，它会重跑演示新闻 upsert 等内容补丁。
+
 ## 当前补丁内容
 
 当前 CMS 补丁包包含：
 
  - 定向执行已审阅的 News migration（不执行线上未登记的历史 migration）
  - 定向执行案例 `sortOrder` migration（`case_studies.sort_order` / `_case_studies_v.version_sort_order`）
+ - 定向执行新闻公众号链接 migration（`news.wechat_url` / `_news_v.version_wechat_url`）
  - 首页 `sponsorLogos` 区块写入
  - `frontend/public/images/sponsors/` 下的赞助商 Logo 媒体注册
  - 中英日首页赞助商字段内容

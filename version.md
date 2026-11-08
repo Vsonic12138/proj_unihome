@@ -70,6 +70,26 @@ npm run version:patch   # fix / docs / ui / chore / test 类变更
 
 ---
 
+V1.40.0 feat(news): 支持公众号文章跳转卡片
+
+类型: feat
+
+范围: news / cms / ops
+
+说明:
+公众号文章无法由服务器抓取，官方发布接口也已对未认证账号回收，因此改为在 CMS 中录入封面、摘要与公众号链接，官网以跳转卡片展示，点击在新窗口打开微信原文。
+
+实现细节:
+- `news` 新增非本地化字段 `wechatUrl`，只接受 `https://mp.weixin.qq.com/` 链接；填写后正文改为选填，标识留空时自动生成 `wechat-YYYYMMDD-xxxxxx`。
+- 卡片沿用公司/行业/媒体分类，额外显示「公众号」标识，按钮为「阅读原文」并带外链图标；`rel="noopener noreferrer"`。
+- 公众号卡片只在中文站展示，英/日站首页与列表页排除；站内详情地址在中文站跳转原文、英/日站返回 404，且标记 noindex、不进入 sitemap。
+- 新增幂等 migration `20261108_000000_news_wechat_url`（仅新增两列可空 varchar）、定点执行脚本 `cms:migrate:news-wechat-url`，以及生产补丁命令 `apply-news-wechat-schema` / `--apply-news-wechat-schema`；通用 `apply` 也会执行该 migration。
+
+发布顺序:
+- 经明确批准后，先执行 `deploy:aliyun:cms-patch -- --apply-news-wechat-schema`（自动备份 DB/media，只新增两列），成功后再执行 `deploy:aliyun:update` 发布 1.40.0 应用。
+
+---
+
 V1.39.0 feat(news): 新增新闻列表页与首页「查看全部动态」入口
 
 类型: feat

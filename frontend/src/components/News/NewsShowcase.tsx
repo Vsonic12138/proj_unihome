@@ -11,6 +11,8 @@ type NewsShowcaseProps = {
   items: NewsListItem[];
   copy: {
     readMore: string;
+    readOriginal: string;
+    wechatLabel: string;
     categoryLabels: Record<NewsCategory, string>;
   };
   viewAll?: { href: string; label: string };
@@ -44,6 +46,8 @@ export function NewsShowcase({
               item={item}
               categoryLabel={copy.categoryLabels[item.category]}
               readMore={copy.readMore}
+              readOriginal={copy.readOriginal}
+              wechatLabel={copy.wechatLabel}
             />
           ))}
         </div>

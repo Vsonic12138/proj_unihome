@@ -11,11 +11,21 @@ export type NewsListItem = {
     url: string;
     alt: string | null;
   } | null;
+  externalUrl: string | null;
 };
 
 export const NEWS_LIST_PAGE_SIZE = 9;
 export const NEWS_LIST_PATH_SUFFIX = "/news";
 export const NEWS_LIST_MAX_PAGE = 1000;
+export const WECHAT_ARTICLE_URL_PREFIX = "https://mp.weixin.qq.com/";
+
+const WECHAT_ARTICLE_HOST = "mp.weixin.qq.com";
+const WECHAT_SLUG_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Shanghai",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
 export type NewsCategoryTranslationKey =
   | "category.company"
@@ -120,6 +130,115 @@ export function buildNewsListPath(
   return `/${resolvedLocale}${NEWS_LIST_PATH_SUFFIX}${query ? `?${query}` : ""}`;
 }
 
+/**
+ * Returns the trimmed WeChat article URL when it is a plain https link on
+ * `mp.weixin.qq.com`; anything else (including empty input) returns null.
+ */
+export function normalizeWeChatArticleUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (/\s/.test(trimmed)) return null;
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "https:") return null;
+    if (url.hostname !== WECHAT_ARTICLE_HOST) return null;
+    return trimmed;
+  } catch {
+    return null;
+  }
+}
+
+export function isWeChatArticleUrl(value: unknown): value is string {
+  return normalizeWeChatArticleUrl(value) !== null;
+}
+
+/**
+ * WeChat link-out cards are a zh-site feature only; unknown locales resolve to
+ * zh, matching `buildNewsDetailPath`.
+ */
+export function isWeChatNewsVisibleInLocale(locale: string): boolean {
+  return locale !== "en" && locale !== "ja";
+}
+
+/**
+ * Builds a stable slug for a WeChat link-out card: `wechat-YYYYMMDD-<random>`
+ * where the date follows the Asia/Shanghai calendar day.
+ */
+export function buildWeChatSlug(date: Date, random: string): string {
+  const parsed = date instanceof Date ? date : new Date(date as any);
+  const valid = !Number.isNaN(parsed.getTime()) ? parsed : new Date();
+  const day = WECHAT_SLUG_DATE_FORMATTER.format(valid).replace(/-/g, "");
+  const suffix = String(random ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+  return `wechat-${day}-${suffix || "0"}`;
+}
+
+function hasMeaningfulRichTextNode(node: unknown): boolean {
+  if (!node || typeof node !== "object") return false;
+
+  const record = node as Record<string, unknown>;
+  if (typeof record.text === "string" && record.text.trim()) return true;
+
+  const type = typeof record.type === "string" ? record.type : "";
+  const isWrapperNode =
+    !type ||
+    type === "root" ||
+    type === "paragraph" ||
+    type === "text" ||
+    type === "linebreak" ||
+    type === "tab";
+  if (!isWrapperNode) return true;
+
+  const children = record.children;
+  return Array.isArray(children) && children.some(hasMeaningfulRichTextNode);
+}
+
+/**
+ * True when a Lexical value carries visible content: a paragraph with real text
+ * or any non-text block such as an upload or list.
+ */
+export function hasRichTextContent(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+
+  const root = (value as { root?: unknown }).root;
+  if (!root || typeof root !== "object") return false;
+
+  const children = (root as { children?: unknown }).children;
+  return (
+    Array.isArray(children) && children.some(hasMeaningfulRichTextNode)
+  );
+}
+
+/**
+ * Payload `where` for public news queries: always published, optionally limited
+ * by category/slug, and hiding WeChat link-out cards outside the zh site.
+ */
+export function buildPublicNewsWhere(args: {
+  locale: string;
+  category?: NewsCategory | null;
+  slug?: string;
+}): Record<string, unknown> {
+  const { locale, category = null, slug } = args;
+  const conditions: Record<string, unknown>[] = [
+    { _status: { equals: "published" } },
+  ];
+
+  if (category) conditions.push({ category: { equals: category } });
+  if (slug) conditions.push({ slug: { equals: slug } });
+  if (!isWeChatNewsVisibleInLocale(locale)) {
+    conditions.push({
+      or: [{ wechatUrl: { exists: false } }, { wechatUrl: { equals: "" } }],
+    });
+  }
+
+  return conditions.length === 1 ? conditions[0] : { and: conditions };
+}
+
 export function clampNewsShowcaseLimit(value: unknown): number {
   const parsed =
     typeof value === "number"
@@ -217,5 +336,6 @@ export function normalizeNewsListItem(doc: unknown): NewsListItem | null {
     publishDate:
       typeof value.publishDate === "string" ? value.publishDate : null,
     coverImage: coverURL ? { url: coverURL, alt: coverAlt } : null,
+    externalUrl: normalizeWeChatArticleUrl(value.wechatUrl),
   };
 }
