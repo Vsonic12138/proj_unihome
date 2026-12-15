@@ -54,11 +54,13 @@ cd frontend
 npm run cms:backup:local  # [本地执行] 备份数据库 dump 并导出 CMS 内容快照
 ```
 
+服务器的 `deploy/backup.sh` 使用 pg_dump 自定义格式再经 gzip 压缩，不生成 CMS JSON 快照。默认保留数据库备份 7 天、媒体备份 28 天。执行时会清理过期数据库文件，开启媒体备份时也会清理过期媒体文件。先将需要保留的历史副本移至受控的独立存储。保留期限不代表已配置定时备份。
+
 服务器备份命令：
 
 ```bash
 cd /opt/proj_unihome/deploy
-bash backup.sh run        # [服务器执行] 在生产环境运行数据库备份与 CMS 快照导出
+bash backup.sh run        # [服务器执行] 仅导出 PostgreSQL dump
 ```
 
 如需同时打包媒体目录：

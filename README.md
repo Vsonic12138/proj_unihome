@@ -11,6 +11,10 @@ proj_unihome/
 └─ .gitignore 工作区忽略规则
 ```
 
+## 维护交接
+
+从[交接清单](docs/handover.md)开始，按[本地开发指南](docs/development.md)准备环境变量和外部数据库卷。
+
 ## 本地开发
 
 ```bash

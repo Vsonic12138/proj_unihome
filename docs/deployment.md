@@ -4,7 +4,13 @@
 
 本地应用命令和路径均以 `frontend/` 为工作目录；生产服务器目录 `/opt/proj_unihome` 与容器名称保持不变。
 
-## 最近部署记录（2026-10-29）
+## 生产核对记录（2026-12-15）
+
+- ECS 上 `deploy/RELEASE.json` 记录的提交为 `e47511bae8b71fb911588bb62c99026c1ae01082`，应用容器内版本为 V1.40.0。文档更新后的仓库版本可能领先生产，交接时重新核对这两项。
+- PostgreSQL 容器健康，已确认 `news.wechat_url` 和 `_news_v.version_wechat_url` 存在。无需为此次交接重复执行微信新闻补丁。
+- 从服务器访问三语首页、中文新闻列表、sitemap 和后台入口均返回 HTTP 200。后台登录和工单收信需单独验收，见[交接清单](handover.md)。
+
+## 历史部署记录（2026-10-29）
 
 - 阿里云已发布 V1.38.2，发布目录为 `/opt/proj_unihome/releases/v1.38.2-20261029T042605Z`；三语页面、6 款产品目录、SEO 标题、FAQ 与 sitemap 已验收，CMS 返回 HTTP 200，PostgreSQL 健康。
 - 数据库及媒体备份保存在 `/opt/proj_unihome/backups/v1.38.2-20261029T042605Z`。旧部署保存在该发布目录的 `previous-deploy/`，旧应用镜像标签为 `proj-unihome-app:rollback-1.38.1-20261029`。
@@ -143,11 +149,11 @@ npm run deploy:aliyun:cms-patch   # [本地执行] 上传生产 CMS 补丁包；
 
 ## 备份
 
-服务器端标准备份入口：
+执行前先检查[备份保留策略](database.md)，保护需要保留的旧副本。
 
 ```bash
 cd /opt/proj_unihome/deploy
-bash backup.sh run  # [服务器执行] 在生产服务器上执行标准备份（包含 DB Dump 与 CMS 快照）
+bash backup.sh run  # [服务器执行] 只导出 PostgreSQL dump，不生成 CMS JSON 快照
 ```
 
 同时备份媒体：

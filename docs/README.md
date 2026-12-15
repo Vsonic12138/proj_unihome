@@ -4,6 +4,8 @@
 
 ## 当前主文档
 
+- [维护交接](handover.md) 包含仓库迁移、运行环境、权限与验收清单。
+
 - `overview.md`：系统架构、路由和应用边界。
 - `repo-layout.md`：工作区结构与未来 `backend/` 边界。
 - `development.md`：从 `frontend/` 启动本地开发环境。
